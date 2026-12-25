@@ -30,7 +30,7 @@ def browser_bytes(blob,passphrase):
 
 def pair_link(payload):
     # Fragment is not sent in HTTP requests. The PWA removes it immediately.
-    return 'https://mustafa-elsherif.github.io/chronoseed/#pair='+quote(payload['relay'],safe=':/').replace('~','%7E')+'~'+payload['action']+'~'+payload['token']+'~'+str(int(payload['expires_in']))
+    return 'https://chronoseed-app.onrender.com/#pair='+quote(payload['relay'],safe=':/').replace('~','%7E')+'~'+payload['action']+'~'+payload['token']+'~'+str(int(payload['expires_in']))
 
 def print_pair_qr(payload,stream):
     import qrcode

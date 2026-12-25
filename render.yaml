@@ -8,4 +8,4 @@ services:
     dockerfilePath: ./Dockerfile
     envVars:
       - key: CHRONOSEED_RELAY_ORIGINS
-        value: https://mustafa-elsherif.github.io
+        value: https://mustafa-elsherif.github.io,https://chronoseed-app.onrender.com

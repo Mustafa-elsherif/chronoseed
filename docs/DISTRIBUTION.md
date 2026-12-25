@@ -19,3 +19,6 @@
 2. Review render.yaml, keep the free plan, and deploy. The blueprint serves only the relay Docker container, not the private desktop bridge. Health check: /health; PORT is supplied by Render. CHRONOSEED_RELAY_ORIGINS is an exact comma-separated list of origins, default blueprint value https://mustafa-elsherif.github.io (no project path). Never use *. Configure upstream abuse controls if exposing publicly. Check the service health before pairing.
 
 The QR contains a one-time capability in a URL fragment (never the passphrase); do not publish screenshots of real pairing sessions. Scan it only on a trusted phone. The public PWA asks for explicit transfer approval; the recipient must mount and authenticate the downloaded encrypted file. The free relay can sleep, lose transfers on restart, and has no production availability guarantee.
+
+## Hosted Render frontend
+The static UI is deployed independently at https://chronoseed-app.onrender.com/ and the optional relay at https://chronoseed-relay.onrender.com/health. The relay root is not an application UI. Both GitHub Pages and Render frontend origins are explicitly allowed in relay CORS. QR links default to the Render frontend. Public sites do not accept desktop bearer tokens; use the private desktop bridge for capture and commit. No decrypted seed is sent to the relay.

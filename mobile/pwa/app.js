@@ -1,6 +1,6 @@
 import {openSeed,kernel,framed,MAX} from './crypto.js';
 const $=id=>document.getElementById(id),set=(id,s)=>{$(id).textContent=s};let seed=null,blob=null,token=null,context='',demoMode=false,page=0,busy=false,speech=null;
-const publicSite=location.hostname.endsWith('.github.io');
+const publicSite=location.hostname.endsWith('.github.io')||location.hostname.endsWith('.onrender.com');
 if(publicSite){$('desktop-details').hidden=true;}
 function consumePair(){if(location.hash.startsWith('#pair=')){const fragment=location.hash.slice(6);history.replaceState(null,'',location.pathname+location.search);try{const fields=fragment.split('~');$('pair').value=fields.length===4?JSON.stringify({relay:decodeURIComponent(fields[0]),action:fields[1],token:fields[2],expires_in:Number(fields[3])}):decodeURIComponent(fragment);location.hash='handoff'}catch{set('message','Invalid pairing link')}}}
 consumePair();window.addEventListener('hashchange',consumePair);

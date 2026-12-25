@@ -6,7 +6,7 @@
 
 Portable Dynamic Temporal Neural Memory Protocol
 
-[![Live demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-6152c8)](https://mustafa-elsherif.github.io/chronoseed/) [![CI](https://github.com/Mustafa-elsherif/chronoseed/actions/workflows/ci.yml/badge.svg)](https://github.com/Mustafa-elsherif/chronoseed/actions/workflows/ci.yml) [![Python](https://img.shields.io/badge/Python-3.11%2B-3776ab)](https://www.python.org/) [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE) [![Version](https://img.shields.io/badge/version-1.0.0-6152c8)](pyproject.toml)
+[![Live demo](https://img.shields.io/badge/Live%20Demo-Render-6152c8)](https://chronoseed-app.onrender.com/) [![CI](https://github.com/Mustafa-elsherif/chronoseed/actions/workflows/ci.yml/badge.svg)](https://github.com/Mustafa-elsherif/chronoseed/actions/workflows/ci.yml) [![Python](https://img.shields.io/badge/Python-3.11%2B-3776ab)](https://www.python.org/) [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE) [![Version](https://img.shields.io/badge/version-1.0.0-6152c8)](pyproject.toml)
 
 [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md) · [Measured results](docs/RELEASE_100_VERIFICATION.md) · [Deployment](docs/DISTRIBUTION.md)
 
@@ -28,7 +28,7 @@ These are design distinctions, not a claim that all RAG systems lack these capab
 
 ## 30-second quick start
 
-**Try in browser.** Open the [PWA](https://mustafa-elsherif.github.io/chronoseed/) after Pages is enabled and choose **Try live demo**. The fictional timeline requires no account, seed, or backend. For sensitive memory, prefer the locally served copy and trust the deployment origin.
+**Try in browser.** Open the [PWA](https://chronoseed-app.onrender.com/) and choose **Try live demo**. The fictional timeline requires no account, seed, or backend. For sensitive memory, prefer the locally served copy and trust the deployment origin.
 
 **Install the CLI.** Public PyPI publication is not yet confirmed. After the owner publishes it, use `pip install chronoseed`. Until then:
 
@@ -47,7 +47,7 @@ chronoseed query "Which language do I prefer?"
 **Pair mobile via QR.** Start a trusted relay (see [deployment](docs/DISTRIBUTION.md)), then:
 
 ```bash
-chronoseed pair --relay https://YOUR-RELAY-HOST
+chronoseed pair --relay https://chronoseed-relay.onrender.com
 ```
 
 Scan the terminal QR on your phone, confirm the encrypted transfer, download the file and mount it with your passphrase. Use `--qr` to force QR output when stderr is redirected; JSON remains on stdout. QR capabilities are private and expire. For a browser-compatible standalone backup: `chronoseed export mobile.cseed --compression zlib`.
