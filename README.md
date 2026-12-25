@@ -1,0 +1,70 @@
+# ChronoSeed
+
+**Portable Dynamic Temporal Neural Memory Protocol** — a local-first research foundation for time-aware AI identity memory.
+
+ChronoSeed is not a chat-history RAG system. It ingests validated events, consolidates structured observations into time-bounded semantic anchors, forgets low-salience unreinforced isolated trivia, preserves contradictory historical episodes, and exports a portable AES-256-GCM encrypted seed. The reference adapter answers from active anchors in a mounted seed without accessing the source database. A low-rank embedding-space projection is included; it is not a trained LLM LoRA.
+
+## Start offline
+
+Python 3.11+; dependencies must be installed once (from a local wheelhouse if fully offline).
+
+```sh
+python -m venv .venv
+# Linux/macOS: source .venv/bin/activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+pip install -r requirements-dev.txt
+python -m pytest -q
+python -m examples.temporal_demo
+python -m api.main --root .chronoseed --owner local-user --port 8765
+```
+
+The CLI binds only `127.0.0.1`. It prints a generated bearer token if `CHRONOSEED_API_TOKEN` is not set; keep it private. Set a strong token in the process environment to avoid printing it. Automatic sleep runs every 3600 seconds while the server process runs; `--sleep-interval 0` disables it. The scheduler is not an operating-system daemon. `create_app()` defaults to manual sleep for deterministic library tests. Do not expose this service to the public internet.
+
+## Local API
+
+Except `/health`, requests require `Authorization: Bearer <local token>`. JSON bodies are limited to 64 KiB. The `.cseed` filename is restricted to the private `seeds/` directory under the configured root. Passphrases are not logged by the application, and validation errors do not echo input. Use a long unique randomly generated passphrase; lost passphrases cannot be recovered.
+
+| Endpoint | JSON body / response |
+|---|---|
+| GET `/health` | Service readiness |
+| POST `/ingest` | `MemoryEvent`; returns conflict notices |
+| POST `/reinforce` | `{"event_id":"event-1"}` |
+| POST `/consolidate` | `{}` or `{"as_of":"2026-12-25T00:00:00Z","config":{"decay_per_day":0.0015,"reinforcement_factor":0.18,"prune_threshold":0.12}}` |
+| POST `/seed/export` | `{"filename":"identity.cseed","passphrase":"<unique passphrase>"}`; optional `overwrite:true` |
+| POST `/seed/load` | Same filename and passphrase; decrypts into process RAM |
+| POST `/seed/unload` | No body |
+| POST `/query` | `{"query":"Which programming language do I prefer?"}` |
+| GET `/status` | Store counts, mounted state and automatic sleep status |
+
+Example event:
+
+```json
+{"id":"event-1","timestamp":"2024-01-01T00:00:00Z","modality":"preference","content":"I prefer Python","salience_score":0.85,"confidence":0.9,"entities":["Python"],"claim":{"subject":"user","predicate":"programming_language","value":"Python"}}
+```
+
+`embedding` is optional (96 finite floats); a stable signed lexical hash is used when omitted. UTC offsets are normalized. Explicit claims are the reliable interface for arbitrary facts and decisions. The fallback extractor intentionally recognizes only a small set of unambiguous English patterns, such as programming-language preferences, favorite attributes, names and residence. Unsupported free-form notes are discarded at sleep and counted, not hallucinated into identity. The raw embedding is validated and stored temporarily, but the portable centroid is recomputed from structured labels to avoid packing raw chat representations. Case-insensitive consecutive values merge; no general semantic equivalence or arbitrary contradiction detection is claimed.
+
+### Portability and provider adapters
+
+Export from one process, copy the encrypted `.cseed` to a fresh process's seed directory, and load with the same passphrase. The destination database can be empty. The reference `MockAdapter` needs no network. A configured local OpenAI-compatible endpoint can be used with `create_app(adapter=OpenAICompatibleAdapter('http://127.0.0.1:11434/v1', 'your-installed-model'))`. The adapter sends the question and a bounded active-state JSON kernel, not raw transcripts or superseded facts. Use an actual tokenizer callback to enforce model-specific token limits; the default uses conservative UTF-8 bytes and excludes chat framing. Remote HTTPS is disabled unless explicitly enabled in code (`allow_remote=True`), which sends the kernel to that provider and may incur charges. No remote provider is contacted by the reference test suite.
+
+Optional `torch` allows `peft_state_dict` and `attach_projection` on a compatible 96×96 layer with explicit `allow_untrained_projection=True`. The rank-four SVD projection is derived from active anchor centroids and applies a real numerical transformation. It is **not** a model-aligned or trained behavioral LoRA; attaching it to arbitrary transformer layers is invalid. A trained, model-specific adapter and independent behavior evaluation are required for that claim.
+
+## Mathematical engine
+
+`S = clamp(S0 * exp(-lambda * elapsed_days) + alpha * log(1+r), 0, 1)`.
+
+The latest observation resets recency within a same-value episode; `S0` is maximum episode salience. `r` counts repeats plus explicit access reinforcement. Conflicting observations are ordered by event time (then confidence and event ID for exact ties), not arrival time. Prior episodes get a `valid_to` and `superseded` state; newer episodes receive a bounded authority boost. Old low-salience isolated slots are erased from the observation table with a minimal time watermark against stale resurrection. Contradicted history is retained; weak current episodes in such slots may become dormant and are excluded from the active kernel. Queries do not implicitly reinforce memories. A fresh sleep is required after pending events or access reinforcement before export.
+
+## Tests and benchmark
+
+```sh
+python -m pytest -q
+python -m examples.benchmark --events 1000
+```
+
+Tests cover the 2024→2026 lifecycle, encrypted portability, pruning, conflict resolution, out-of-order events and reversions, explicit reinforcement, graph restart persistence, tampering, incorrect passwords, path validation, request bounds, host checking, automatic sleep, local-provider payload, and optional PyTorch projection. The benchmark uses fictional repeated events; it measures local processing and compression, not LLM inference or production throughput. See [architecture](docs/ARCHITECTURE.md), [seed format](docs/SEED_FORMAT.md), [security](SECURITY.md), and the checked-in benchmark report.
+
+## Scope
+
+This is a tested foundational prototype, not a production security certification, a learned universal memory model, or a new standard already adopted by providers. A local database contains plaintext until consolidation (structured observations and graph remain plaintext). The encrypted seed is portable but remains a sensitive identity artifact; its owner metadata is self-asserted, not a signed identity certificate. Python and the OS cannot promise secure erasure of RAM, swap, filesystem remnants or backups. See SECURITY.md before using real personal information.
