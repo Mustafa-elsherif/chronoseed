@@ -1,0 +1,17 @@
+{
+  "events": 1000,
+  "raw_event_json_bytes": 716796,
+  "encrypted_seed_bytes": 24425,
+  "raw_to_seed_ratio": 29.346816786079835,
+  "ingest_seconds": 6.6709693020002305,
+  "ingest_events_per_second": 149.90325314496036,
+  "sleep_seconds": 0.03408470499971372,
+  "export_seconds": 0.1268193920000158,
+  "load_seconds": 0.1113986450000084,
+  "mean_mock_query_ms": 0.9940222399973209,
+  "active": 20,
+  "superseded": 1,
+  "merged": 979,
+  "python": "3.13.5",
+  "scope": "Synthetic repeated structured events; single local process, no LLM, no semantic-model accuracy or production SLA claim"
+}

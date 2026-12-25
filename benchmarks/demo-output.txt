@@ -1,0 +1,8 @@
+INGEST {"id": "a", "duplicate": false, "claim": {"subject": "user", "predicate": "programming_language", "value": "Python"}, "conflicts": [], "ignored_forgotten_history": false}
+INGEST {"id": "b", "duplicate": false, "claim": {"subject": "user", "predicate": "snack", "value": "chips"}, "conflicts": [], "ignored_forgotten_history": false}
+INGEST {"id": "c", "duplicate": false, "claim": {"subject": "user", "predicate": "programming_language", "value": "Rust"}, "conflicts": [{"event_id": "a", "timestamp": "2024-01-01T00:00:00.000000Z", "value": "Python", "direction": "earlier"}], "ignored_forgotten_history": false}
+INGEST {"id": "d", "duplicate": false, "claim": {"subject": "user", "predicate": "programming_language", "value": "Rust"}, "conflicts": [], "ignored_forgotten_history": false}
+SLEEP {"as_of": "2026-12-25T00:00:00.000000Z", "active": 1, "superseded": 1, "merged": 1, "pruned": 1, "raw_deleted": 4, "no_retained_observation": 1, "graph_edges": 2, "config": {"decay_per_day": 0.0015, "reinforcement_factor": 0.18, "prune_threshold": 0.12, "authority_boost": 0.1}}
+SEED {"bytes": 5247, "owner": "fictional-demo", "anchor_count": 2}
+QUERY {"answer": "According to your active memory, your programming language is Rust.", "kernel": {"owner": "fictional-demo", "as_of": "2026-12-25T00:00:00.000000Z", "anchors": [{"subject": "user", "slot": "programming_language", "value": "Rust", "authority": 0.95}]}, "budget_used": 157, "budget_limit": 768, "provider": "MockAdapter"}
+PASS: offline portable identity lifecycle
