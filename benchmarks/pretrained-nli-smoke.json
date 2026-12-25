@@ -1,0 +1,56 @@
+{
+  "embedding": "sentence-transformers:embedding:torch",
+  "nli": "local-nli:nli",
+  "classification_examples": [
+    {
+      "expected": "contradiction",
+      "predicted": "contradiction",
+      "scores": {
+        "entailment": 0.0007927040569484234,
+        "neutral": 0.007271477021276951,
+        "contradiction": 0.9919358491897583
+      }
+    },
+    {
+      "expected": "entailment",
+      "predicted": "entailment",
+      "scores": {
+        "entailment": 0.9902676939964294,
+        "neutral": 0.00913011934608221,
+        "contradiction": 0.0006021285662427545
+      }
+    },
+    {
+      "expected": "neutral",
+      "predicted": "contradiction",
+      "scores": {
+        "entailment": 0.0004139915690757334,
+        "neutral": 0.08845990151166916,
+        "contradiction": 0.9111260175704956
+      }
+    }
+  ],
+  "correct": 2,
+  "conflicts": [
+    {
+      "event_id": "2ca8245e-31c6-4813-bbc0-fe2fe2423d18",
+      "timestamp": "2024-01-01T00:00:00.000000Z",
+      "value": "Python",
+      "direction": "earlier",
+      "method": "nli",
+      "scores": {
+        "entailment": 0.0003635341126937419,
+        "neutral": 0.06424523144960403,
+        "contradiction": 0.9353913068771362
+      }
+    },
+    {
+      "event_id": "2ca8245e-31c6-4813-bbc0-fe2fe2423d18",
+      "timestamp": "2024-01-01T00:00:00.000000Z",
+      "value": "Python",
+      "direction": "earlier"
+    }
+  ],
+  "scope": "Three illustrative NLI pairs and structured switch; not population accuracy",
+  "workflow": "https://github.com/Mustafa-elsherif/chronoseed/actions/runs/51767919305"
+}

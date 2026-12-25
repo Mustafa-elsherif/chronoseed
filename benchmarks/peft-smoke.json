@@ -1,0 +1,10 @@
+{
+  "steps": 2,
+  "examples": 2,
+  "initial_loss": 2.2132816314697266,
+  "final_loss": 1.933735728263855,
+  "scope": "Training smoke only; no generalization or forgetting guarantee; adapter weights are sensitive.",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "workflow": "https://github.com/Mustafa-elsherif/chronoseed/actions/runs/51767919305",
+  "artifact_weights_retained": false
+}

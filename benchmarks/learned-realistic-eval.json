@@ -1,0 +1,94 @@
+{
+  "events": 40,
+  "explicit_claim_events": 29,
+  "raw_event_json_bytes": 34055,
+  "encrypted_seed_bytes": 33380,
+  "compression_ratio": 1.0202216896345118,
+  "content_utf8_bytes": 1683,
+  "paraphrase_recall_at_3_pct": 92.85714285714286,
+  "paraphrase_queries": 14,
+  "paraphrase_hits": 13,
+  "contradictions": 14,
+  "contradictions_correct": 14,
+  "contradiction_resolution_accuracy_pct": 100,
+  "recall_at_3_pct": 100,
+  "recall_queries": 14,
+  "recall_hits": 14,
+  "ingest_ms": 1001.2531570000078,
+  "consolidation_ms": 6.384652000008373,
+  "export_ms": 91.08069999999202,
+  "load_ms": 87.55316700001003,
+  "mean_rank_and_query_ms": 749.5967190714238,
+  "max_rank_and_query_ms": 806.0771079999824,
+  "lifecycle_ms": 185.01851900001043,
+  "active": 21,
+  "superseded": 14,
+  "pruned": 1,
+  "embedding": "sentence-transformers:embedding:torch",
+  "nli": "local-nli:nli",
+  "python": "3.12.16",
+  "rank_details": [
+    {
+      "slot": "programming_language",
+      "hit": true
+    },
+    {
+      "slot": "workplace",
+      "hit": true
+    },
+    {
+      "slot": "exercise",
+      "hit": true
+    },
+    {
+      "slot": "residence",
+      "hit": true
+    },
+    {
+      "slot": "reading_genre",
+      "hit": true
+    },
+    {
+      "slot": "editor",
+      "hit": true
+    },
+    {
+      "slot": "travel_destination",
+      "hit": true
+    },
+    {
+      "slot": "drink",
+      "hit": true
+    },
+    {
+      "slot": "meeting_time",
+      "hit": true
+    },
+    {
+      "slot": "database",
+      "hit": true
+    },
+    {
+      "slot": "transport",
+      "hit": true
+    },
+    {
+      "slot": "work_schedule",
+      "hit": true
+    },
+    {
+      "slot": "project",
+      "hit": true
+    },
+    {
+      "slot": "book_format",
+      "hit": true
+    }
+  ],
+  "scope": "Hand-authored fictional non-repetitive events; annotated claims plus narrow parser. Not a learned NLI benchmark, not real user data, not LLM inference.",
+  "workflow": "https://github.com/Mustafa-elsherif/chronoseed/actions/runs/51767919305",
+  "models": [
+    "sentence-transformers/all-MiniLM-L6-v2",
+    "cross-encoder/nli-MiniLM2-L6-H768"
+  ]
+}
