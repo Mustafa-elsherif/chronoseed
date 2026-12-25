@@ -7,6 +7,8 @@ import json
 import os
 import stat
 import tempfile
+import zlib
+import lzma
 from pathlib import Path
 from typing import Any, Literal
 
@@ -20,6 +22,7 @@ from .ingestion import DIM, Claim, MemoryStore, canonical, digest, parse_stamp, 
 from .storage_crypto import derive_key
 
 MAGIC = b"CSEED\x00\x01"
+MAGIC_COMPRESSED = b"CSEED\x00\x02"
 ITERATIONS = 600_000
 MAX_BYTES = 16 * 1024 * 1024
 RANK = 4
@@ -153,7 +156,7 @@ def _unsigned(payload: dict[str, Any]) -> dict[str, Any]:
     return {**payload, "metadata": {k: v for k, v in payload["metadata"].items() if k != "integrity_hash"}}
 
 
-def build_seed(store: MemoryStore) -> NeuralSeed:
+def build_seed(store: MemoryStore, *, profile:Literal["compact","full"]="full") -> NeuralSeed:
     graph, as_of = store.snapshot()
     anchors = []
     for edge in graph["edges"]:
@@ -162,32 +165,46 @@ def build_seed(store: MemoryStore) -> NeuralSeed:
         scale = max(float(np.max(np.abs(v))) / 127, 1e-8)
         d.update(centroid=np.clip(np.rint(v / scale), -127, 127).astype(int).tolist(), centroid_scale=scale)
         anchors.append(Anchor.model_validate(d))
-    anchors.sort(key=lambda a: (a.subject, a.predicate, a.valid_from, a.anchor_id))
-    p = dict(metadata=dict(schema_version="1.0", created_at=stamp(utc_now()), as_of=as_of, owner_id=store.owner_id),
-             anchors=[a.model_dump() for a in anchors], micro_adapter=projection(anchors).model_dump())
+    return pack_anchors(anchors,store.owner_id,as_of,profile=profile)
+
+def pack_anchors(anchors:list[Anchor],owner_id:str,as_of:str,*,profile:Literal["compact","full"]="full")->NeuralSeed:
+    if profile not in {"compact","full"}:raise SeedError("Unknown profile")
+    anchors=sorted((a for a in anchors if profile=="full" or a.status=="active"),key=lambda a:(a.subject,a.predicate,a.valid_from,a.anchor_id))
+    p = dict(metadata=dict(schema_version="1.0", created_at=stamp(utc_now()), as_of=as_of, owner_id=owner_id),
+             anchors=[a.model_dump() for a in anchors], micro_adapter=projection(anchors if profile=="full" else []).model_dump())
     p["metadata"]["integrity_hash"] = digest(p)
     return NeuralSeed.model_validate(p)
 
 
-def encrypt_seed(seed: NeuralSeed, passphrase: str) -> bytes:
+def encrypt_seed(seed: NeuralSeed, passphrase: str, *, compression:Literal["none","zlib","lzma","zstd"]="zlib") -> bytes:
     p = seed.model_dump(mode="json")
     if not hmac.compare_digest(digest(_unsigned(p)), seed.metadata.integrity_hash):
         raise SeedError("Seed integrity mismatch")
     salt, nonce = os.urandom(16), os.urandom(12)
-    header = MAGIC + salt + nonce
     plain = canonical(p)
-    if len(plain) + HEADER_LEN + 16 > MAX_BYTES:
-        raise SeedError("Seed exceeds size limit")
+    if len(plain)>MAX_BYTES:raise SeedError("Seed exceeds expanded size limit")
+    if compression=="none":header=MAGIC+salt+nonce
+    else:
+        header=MAGIC_COMPRESSED+salt+nonce
+        if compression=="zlib":plain=b"Z"+zlib.compress(plain,9)
+        elif compression=="lzma":plain=b"L"+lzma.compress(plain,preset=3)
+        elif compression=="zstd":
+            try:import zstandard
+            except ImportError:plain=b"Z"+zlib.compress(plain,9)
+            else:plain=b"S"+zstandard.ZstdCompressor(level=7).compress(plain)
+        else:raise SeedError("Unknown compression")
+    if len(plain)+HEADER_LEN+16>MAX_BYTES:raise SeedError("Seed exceeds size limit")
     return header + AESGCM(_key(passphrase, salt)).encrypt(nonce, plain, header)
 
 
 def decrypt_seed(data: bytes, passphrase: str) -> NeuralSeed:
-    if not HEADER_LEN + 16 <= len(data) <= MAX_BYTES or not data.startswith(MAGIC):
+    if not HEADER_LEN + 16 <= len(data) <= MAX_BYTES or not data.startswith((MAGIC,MAGIC_COMPRESSED)):
         raise SeedError("Invalid or unsupported seed envelope")
     header = data[:HEADER_LEN]
     salt, nonce = header[len(MAGIC):len(MAGIC)+16], header[-12:]
     try:
         plain = AESGCM(_key(passphrase, salt)).decrypt(nonce, data[HEADER_LEN:], header)
+        if header.startswith(MAGIC_COMPRESSED):plain=_decompress(plain)
         p = json.loads(plain)
         if not hmac.compare_digest(digest(_unsigned(p)), p["metadata"]["integrity_hash"]):
             raise SeedError("Seed integrity mismatch")
@@ -195,9 +212,30 @@ def decrypt_seed(data: bytes, passphrase: str) -> NeuralSeed:
         if canonical(seed.model_dump(mode="json")) != canonical(p):
             raise SeedError("Noncanonical seed payload")
         return seed
-    except (InvalidTag, UnicodeError, json.JSONDecodeError, ValidationError, KeyError, TypeError, OverflowError, RecursionError) as exc:
+    except (InvalidTag, UnicodeError, json.JSONDecodeError, ValidationError, KeyError, TypeError, OverflowError, RecursionError,zlib.error,lzma.LZMAError) as exc:
         raise SeedError("Seed authentication or schema validation failed") from exc
 
+
+def _decompress(data:bytes)->bytes:
+    if not data:raise SeedError('Missing compression marker')
+    kind,body=data[:1],data[1:]
+    if kind==b'Z':
+        d=zlib.decompressobj();out=d.decompress(body,MAX_BYTES+1)
+        if not d.eof or d.unused_data or d.unconsumed_tail:raise SeedError('Invalid or oversized compressed seed')
+    elif kind==b'L':
+        d=lzma.LZMADecompressor(memlimit=64*1024*1024);out=d.decompress(body,max_length=MAX_BYTES+1)
+        if not d.eof or d.unused_data:raise SeedError('Invalid or oversized compressed seed')
+    elif kind==b'S':
+        try:import zstandard
+        except ImportError as exc:raise SeedError('Install zstandard to read this seed') from exc
+        try:
+            size=zstandard.frame_content_size(body)
+            if not 0<=size<=MAX_BYTES:raise SeedError('Invalid expanded size')
+            out=zstandard.ZstdDecompressor().decompress(body,max_output_size=MAX_BYTES,allow_extra_data=False)
+        except zstandard.ZstdError as exc:raise SeedError('Invalid compressed seed') from exc
+    else:raise SeedError('Unknown compression marker')
+    if len(out)>MAX_BYTES:raise SeedError('Expanded seed exceeds size limit')
+    return out
 
 def _read_file(path: Path) -> bytes:
     if path.suffix != ".cseed" or path.is_symlink():
@@ -218,12 +256,20 @@ class SeedPacker:
     def __init__(self, store: MemoryStore):
         self.store = store
 
-    def export_seed(self, path: str | Path, passphrase: str, *, overwrite: bool = False) -> NeuralSeed:
+    def export_seed(self, path: str | Path, passphrase: str, *, overwrite: bool = False, profile:Literal["compact","full"]="full",compression:Literal["none","zlib","lzma","zstd"]="zlib") -> NeuralSeed:
         path = Path(path)
         if path.suffix != ".cseed" or path.is_symlink():
             raise SeedError("Expected a .cseed destination, not a symlink")
-        seed = build_seed(self.store)
-        data = encrypt_seed(seed, passphrase)
+        seed = build_seed(self.store,profile=profile)
+        data = encrypt_seed(seed, passphrase,compression=compression)
+        atomic_write(path,data,overwrite=overwrite)
+        return seed
+
+    @staticmethod
+    def import_seed(path: str | Path, passphrase: str) -> NeuralSeed:
+        return import_seed(path, passphrase)
+
+def atomic_write(path:Path,data:bytes,*,overwrite:bool=True):
         path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         fd, temp = tempfile.mkstemp(prefix=".cseed-", dir=path.parent)
         try:
@@ -235,8 +281,7 @@ class SeedPacker:
                 os.link(temp, path)
         finally:
             Path(temp).unlink(missing_ok=True)
-        return seed
-
-    @staticmethod
-    def import_seed(path: str | Path, passphrase: str) -> NeuralSeed:
-        return import_seed(path, passphrase)
+        if os.name=="posix":
+            fd=os.open(path.parent,os.O_RDONLY|getattr(os,"O_DIRECTORY",0))
+            try:os.fsync(fd)
+            finally:os.close(fd)

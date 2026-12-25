@@ -13,3 +13,6 @@ Report vulnerabilities privately to the repository owner if the project is later
 
 ## v0.2 storage update
 Raw events, observation payloads and graph snapshots are encrypted with AES-GCM. The default adjacent random key is convenience protection only; configure a separate passphrase for protection against theft of the whole data directory. Metadata and equality patterns remain visible. SQLite secure_delete is logical best effort, not forensic erasure. Model weights trained on a private seed may reveal its contents; never publish them. MCP clients receive memory data and must be trusted. See docs/UPGRADE_020.md for migration, key management and scope.
+
+## RC1
+See `docs/RELEASE_100_RC1.md` for limits of the recoverable commit protocol, cache, compression, and passphrase handling. A seed must have one staging root and cooperating writers. An external writer, rollback, or malicious local OS is not covered.

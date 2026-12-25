@@ -10,7 +10,7 @@ import secrets
 import threading
 from datetime import datetime
 from pathlib import Path
-from typing import Annotated
+from typing import Literal, Annotated
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
@@ -37,6 +37,8 @@ class SeedRequest(BaseModel):
 
 class ExportRequest(SeedRequest):
     overwrite: bool = False
+    profile: Literal["compact","full"] = "full"
+    compression: Literal["none","zlib","lzma","zstd"] = "zlib"
 
 
 class QueryRequest(BaseModel):
@@ -109,7 +111,7 @@ def create_app(root: str | Path = ".chronoseed", owner_id: str = "local-user", *
             stop.set()
             if task: await task
             provider.unload()
-    app = FastAPI(title="ChronoSeed local API", version="0.2.0", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+    app = FastAPI(title="ChronoSeed local API", version="1.0.0-rc1", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     app.state.last_sleep = None; app.state.scheduler_error = None
     app.state.api_token = auth_token; app.state.store = store; app.state.adapter = provider
     app.add_middleware(BodyLimit)
@@ -131,7 +133,7 @@ def create_app(root: str | Path = ".chronoseed", owner_id: str = "local-user", *
     auth = [Depends(authorize)]
 
     @app.get("/health")
-    def health(): return {"status": "ok", "mode": "local-first", "version": "0.2.0"}
+    def health(): return {"status": "ok", "mode": "local-first", "version": "1.0.0-rc1"}
 
     @app.post("/ingest", dependencies=auth)
     def ingest(event: MemoryEvent):
@@ -149,7 +151,7 @@ def create_app(root: str | Path = ".chronoseed", owner_id: str = "local-user", *
     @app.post("/seed/export", dependencies=auth)
     def export(r: ExportRequest):
         try:
-            seed = packer.export_seed(seeds / r.filename, r.passphrase.get_secret_value(), overwrite=r.overwrite)
+            seed = packer.export_seed(seeds / r.filename, r.passphrase.get_secret_value(), overwrite=r.overwrite, profile=r.profile, compression=r.compression)
             return {"filename": r.filename, "schema_version": seed.metadata.schema_version, "integrity_hash": seed.metadata.integrity_hash, "anchors": len(seed.anchors)}
         except FileExistsError as exc: raise HTTPException(409, "Seed already exists") from exc
         except (ValueError, OSError) as exc: raise HTTPException(400, "Export failed; consolidate pending events and check destination") from exc

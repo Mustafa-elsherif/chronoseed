@@ -1,3 +1,7 @@
+# Release 1.0.0-rc1
+
+See [RC1 release notes](docs/RELEASE_100_RC1.md). New: quantized ONNX, bounded cache, NLI gate, recoverable live MCP commit, compressed full/compact seeds and `chronoseed` CLI. Install with `pip install -e .`.
+
 # ChronoSeed
 
 **Portable Dynamic Temporal Neural Memory Protocol** — a local-first research foundation for time-aware AI identity memory.

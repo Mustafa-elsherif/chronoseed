@@ -1,0 +1,52 @@
+name: RC1 ONNX and NLI calibration
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/rc1-models.yml'
+      - 'core/semantic.py'
+      - 'examples/nli_calibration_eval.py'
+      - 'examples/onnx_benchmark.py'
+permissions:
+  contents: read
+jobs:
+  models:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+      HF_HUB_DISABLE_PROGRESS_BARS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements.txt 'sentence-transformers>=4,<6' 'transformers>=4.48,<5' 'onnxruntime>=1.20,<2' zstandard
+      - name: Download public weights (no personal data)
+        run: |
+          python - <<'PY'
+          from huggingface_hub import snapshot_download
+          snapshot_download('sentence-transformers/all-MiniLM-L6-v2',local_dir='local-models/embedding',revision='855bcf54d21334332f75db10bdd48970ff0ef547',allow_patterns=['*.json','*.safetensors','*.txt','1_Pooling/*','onnx/model_quint8_avx2.onnx'])
+          snapshot_download('cross-encoder/nli-MiniLM2-L6-H768',local_dir='local-models/nli',allow_patterns=['*.json','*.safetensors','*.txt','*.model','merges.txt','vocab.json'])
+          PY
+      - run: python -m examples.onnx_benchmark --embedding local-models/embedding --output artifacts/onnx-performance.json
+      - run: python -m examples.nli_calibration_eval --embedding local-models/embedding --nli local-models/nli --output artifacts/nli-calibration.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rc1-model-evidence
+          path: artifacts/*.json
+  mcp-cli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-dev.txt -r requirements-mcp.txt zstandard
+      - run: pip install -e . --no-deps
+      - run: chronoseed --help
+      - run: python -m pytest tests/test_v100_rc.py -q
+      - run: python -m examples.rc1_mcp_smoke

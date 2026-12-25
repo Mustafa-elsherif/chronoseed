@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Annotated, Iterator, Literal
 from .storage_crypto import StorageCipher
-from .semantic import EmbeddingProvider, NLIProvider, load_embedding, load_nli, project96, similarity, LexicalEmbedding
+from .semantic import EmbeddingProvider, NLIProvider, load_embedding, load_nli, project96, similarity, LexicalEmbedding, NLIGate
 
 import networkx as nx
 import numpy as np
@@ -264,9 +264,12 @@ class MemoryStore:
             if d['slot'] in seen:continue
             seen.add(d['slot'])
             prior=d['value'] if d['predicate'].startswith('semantic_') else f"My {d['predicate'].replace('_',' ')} is {d['value']}"
-            if claim is None and similarity(self.embedding_provider,prior,text)<.30:continue
+            gate=NLIGate()
+            sim=similarity(self.embedding_provider,prior,text)
+            if sim<gate.similarity_threshold:continue
             scores=self.nli_provider.score(prior,text)
-            verdict='contradiction' if scores.contradiction>=.90 else 'entailment' if scores.entailment>=.90 else None
+            verdict=gate.classify(sim,scores)
+            if verdict=='neutral':continue
             if verdict:candidates.append((max(scores.contradiction,scores.entailment),verdict,d,scores))
         candidates.sort(key=lambda x:x[0],reverse=True)
         if claim is None:

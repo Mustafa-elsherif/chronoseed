@@ -11,7 +11,7 @@ from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHand
 import numpy as np
 from .ingestion import DIM, embedding_for, tokens
 from .seed_packer import Anchor, NeuralSeed, import_seed
-from .semantic import EmbeddingProvider, similarity, load_embedding, LexicalEmbedding
+from .semantic import EmbeddingProvider, similarity, load_embedding, LexicalEmbedding, CachedEmbedding
 import os
 
 
@@ -41,6 +41,8 @@ class ContextInjector:
             raise ValueError("Token budget must be 64–8192")
         self.token_budget = token_budget
         self.embedding_provider = embedding_provider or load_embedding(os.getenv("CHRONOSEED_EMBED_MODEL"),os.getenv("CHRONOSEED_EMBED_BACKEND","torch"))
+        if not isinstance(self.embedding_provider,(LexicalEmbedding,CachedEmbedding)):
+            self.embedding_provider=CachedEmbedding(self.embedding_provider)
         # Conservative byte bound for byte-based tokenizers, or use the actual
         # provider tokenizer. This does not include provider chat framing.
         self.counter = counter or (lambda s: len(s.encode("utf-8")))
@@ -77,11 +79,13 @@ class LLMProviderAdapter(ABC):
 
     def load(self, path: str | Path, passphrase: str) -> NeuralSeed:
         seed = import_seed(path, passphrase)
+        self.unload()
         self.seed = seed  # Failed loads never replace the existing mount.
         return seed
 
     def unload(self) -> None:
         self.seed = None  # Python cannot guarantee secure erasure of RAM.
+        if isinstance(self.injector.embedding_provider,CachedEmbedding):self.injector.embedding_provider.clear()
 
     def query(self, text: str) -> dict:
         seed = self.seed
