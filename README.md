@@ -14,6 +14,8 @@ Portable Dynamic Temporal Neural Memory Protocol
 
 ChronoSeed is a local-first research system for portable, time-aware AI memory. It consolidates structured observations into an evolving identity, preserves superseded facts, and exports an authenticated encrypted `.cseed` file. No mandatory cloud service.
 
+[![ChronoSeed in the browser, with a fictional identity: 7 active anchors and 3 historical states. Python is shown as superseded.](docs/images/demo.webp)](https://chronoseed-app.onrender.com/)
+
 ## Why ChronoSeed?
 
 | Conventional RAG (typical) | ChronoSeed |
@@ -65,6 +67,10 @@ Scan the terminal QR on your phone, confirm the encrypted transfer, download the
 | v1.0.0 regression tests | 42/42 passed |
 
 The measurements are from RC1 and the verified 1.0.0 release, on small fictional datasets. They are **not** full LLM-generation latency, universal NLI accuracy or production throughput. Overall contradiction FPR was 10%, recall 80%; compact export also discards history/projections. See [ONNX](benchmarks/onnx-performance.json), [NLI](benchmarks/nli-calibration.json), and [release verification](docs/RELEASE_100_VERIFICATION.md).
+
+## How a memory grows old
+
+![How it works. Event: what was said, and when. Fact: with the time in which it held. Contradiction: a new fact closes the old one and does not erase it. Forgetting: what was unimportant and never came up again. Seed: one file, locked with AES-256-GCM.](docs/diagrams/how-it-works.webp)
 
 ## Architecture
 
