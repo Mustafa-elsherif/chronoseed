@@ -16,10 +16,11 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from starlette.middleware.trustedhost import TrustedHostMiddleware
-from core.ingestion import MemoryEvent, MemoryStore
-from core.consolidation import SleepConfig, run_sleep_cycle
-from core.seed_packer import SeedPacker
-from core.adapter import LLMProviderAdapter, MockAdapter
+from chronoseed import __version__
+from chronoseed.core.ingestion import MemoryEvent, MemoryStore
+from chronoseed.core.consolidation import SleepConfig, run_sleep_cycle
+from chronoseed.core.seed_packer import SeedPacker
+from chronoseed.core.adapter import LLMProviderAdapter, MockAdapter
 
 
 class SleepRequest(BaseModel):
@@ -111,7 +112,7 @@ def create_app(root: str | Path = ".chronoseed", owner_id: str = "local-user", *
             stop.set()
             if task: await task
             provider.unload()
-    app = FastAPI(title="ChronoSeed local API", version="1.0.0", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+    app = FastAPI(title="ChronoSeed local API", version=__version__, docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     app.state.last_sleep = None; app.state.scheduler_error = None
     app.state.api_token = auth_token; app.state.store = store; app.state.adapter = provider
     app.add_middleware(BodyLimit)
@@ -133,7 +134,7 @@ def create_app(root: str | Path = ".chronoseed", owner_id: str = "local-user", *
     auth = [Depends(authorize)]
 
     @app.get("/health")
-    def health(): return {"status": "ok", "mode": "local-first", "version": "1.0.0"}
+    def health(): return {"status": "ok", "mode": "local-first", "version": __version__}
 
     @app.post("/ingest", dependencies=auth)
     def ingest(event: MemoryEvent):

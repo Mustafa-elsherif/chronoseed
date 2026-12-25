@@ -67,10 +67,10 @@ jobs:
           from tempfile import TemporaryDirectory
           from pathlib import Path
           from datetime import datetime,timezone
-          from core.ingestion import MemoryStore,MemoryEvent
-          from core.consolidation import run_sleep_cycle
-          from core.seed_packer import SeedPacker
-          from scripts.train_local_lora import train
+          from chronoseed.core.ingestion import MemoryStore,MemoryEvent
+          from chronoseed.core.consolidation import run_sleep_cycle
+          from chronoseed.core.seed_packer import SeedPacker
+          from chronoseed.scripts.train_local_lora import train
           import json
           snapshot_download('Qwen/Qwen2.5-0.5B-Instruct',local_dir='local-models/qwen',allow_patterns=['*.json','*.safetensors','*.txt','*.model','*.tiktoken'])
           with TemporaryDirectory() as root:

@@ -4,11 +4,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from datetime import datetime,timezone,timedelta
 import numpy as np
-from core.semantic import load_embedding,SentenceEmbedding,OnnxEmbedding,CachedEmbedding
-from core.ingestion import MemoryStore,MemoryEvent,Claim
-from core.consolidation import run_sleep_cycle
-from core.seed_packer import build_seed,encrypt_seed
-from core.adapter import ContextInjector,MockAdapter
+from chronoseed.core.semantic import load_embedding,SentenceEmbedding,OnnxEmbedding,CachedEmbedding
+from chronoseed.core.ingestion import MemoryStore,MemoryEvent,Claim
+from chronoseed.core.consolidation import run_sleep_cycle
+from chronoseed.core.seed_packer import build_seed,encrypt_seed
+from chronoseed.core.adapter import ContextInjector,MockAdapter
 from examples.benchmark_realistic import EVENTS,PARAPHRASES
 
 def run(path):

@@ -22,10 +22,10 @@ jobs:
           import json,time,urllib.request
           from tempfile import TemporaryDirectory
           from pathlib import Path
-          from core.ingestion import MemoryStore,MemoryEvent,utc_now
-          from core.consolidation import run_sleep_cycle
-          from core.seed_packer import build_seed,encrypt_seed,decrypt_seed
-          from sync.client import call
+          from chronoseed.core.ingestion import MemoryStore,MemoryEvent,utc_now
+          from chronoseed.core.consolidation import run_sleep_cycle
+          from chronoseed.core.seed_packer import build_seed,encrypt_seed,decrypt_seed
+          from chronoseed.sync.client import call
           ui='https://chronoseed-app.onrender.com'
           relay='https://chronoseed-relay.onrender.com'
           def get(url):

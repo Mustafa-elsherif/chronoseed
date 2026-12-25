@@ -1,10 +1,10 @@
 import json
 from pathlib import Path
 from fastapi.testclient import TestClient
-from core.seed_packer import decrypt_seed
-from cli.chronoseed_cli import main
-from sync.relay_server import create_relay
-from mobile.bridge import create_mobile
+from chronoseed.core.seed_packer import decrypt_seed
+from chronoseed.cli.chronoseed_cli import main
+from chronoseed.sync.relay_server import create_relay
+from chronoseed.mobile.bridge import create_mobile
 
 PASS='fictional-launch-passphrase';AUTH={'Authorization':'Bearer '+'x'*32}
 
@@ -38,7 +38,7 @@ def test_expiry_and_pair_body():
         assert c.post('/sync/pair').status_code==200
 
 def test_cli_pair(tmp_path,monkeypatch,capsys):
-    root=make_seed(tmp_path,monkeypatch,capsys);client=TestClient(create_relay());import sync.client as m
+    root=make_seed(tmp_path,monkeypatch,capsys);client=TestClient(create_relay());import chronoseed.sync.client as m
     def call(base,path,token=None,data=None):
         headers=cap(token) if token else {}
         if data is not None:headers['Content-Type']='application/octet-stream'

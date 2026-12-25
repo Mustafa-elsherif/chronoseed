@@ -7,11 +7,11 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
-from core.ingestion import MemoryEvent, Claim, MemoryStore, DIM, embedding_for
-from core.consolidation import run_sleep_cycle, SleepConfig, decay
-from core.seed_packer import SeedPacker, SeedError, import_seed, encrypt_seed, decrypt_seed, build_seed
-from core.adapter import MockAdapter, ContextInjector, OpenAICompatibleAdapter
-from api.main import create_app
+from chronoseed.core.ingestion import MemoryEvent, Claim, MemoryStore, DIM, embedding_for
+from chronoseed.core.consolidation import run_sleep_cycle, SleepConfig, decay
+from chronoseed.core.seed_packer import SeedPacker, SeedError, import_seed, encrypt_seed, decrypt_seed, build_seed
+from chronoseed.core.adapter import MockAdapter, ContextInjector, OpenAICompatibleAdapter
+from chronoseed.api.main import create_app
 
 PASS = 'test-only-correct-horse-chronoseed'
 TOKEN = 'test-only-local-token-1234567890'

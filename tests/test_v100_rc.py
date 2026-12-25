@@ -3,13 +3,13 @@ from pathlib import Path
 from datetime import datetime,timezone
 import numpy as np
 import pytest
-from core.semantic import CachedEmbedding,NLIGate,NLIScores
-from core.ingestion import MemoryStore,MemoryEvent
-from core.consolidation import run_sleep_cycle
-from core.seed_packer import SeedPacker,build_seed,encrypt_seed,decrypt_seed,import_seed,SeedError
-from integrations.mcp_server import MemoryTools
+from chronoseed.core.semantic import CachedEmbedding,NLIGate,NLIScores
+from chronoseed.core.ingestion import MemoryStore,MemoryEvent
+from chronoseed.core.consolidation import run_sleep_cycle
+from chronoseed.core.seed_packer import SeedPacker,build_seed,encrypt_seed,decrypt_seed,import_seed,SeedError
+from chronoseed.integrations.mcp_server import MemoryTools
 from examples.nli_calibration_eval import CAL,TEST,LABELS
-from cli.chronoseed_cli import main
+from chronoseed.cli.chronoseed_cli import main
 PASS='release-test-only-password'
 class Fake:
     name='fake'
@@ -48,7 +48,7 @@ def test_commit_hot_reload(tmp_path):
 
 def test_failed_replace_recovery(tmp_path,monkeypatch):
     _,p=seed(tmp_path);t=MemoryTools(p,PASS,tmp_path/'staged');t.memory_ingest('I prefer Java','preference',.99);old=p.read_bytes()
-    import core.live_commit as m
+    import chronoseed.core.live_commit as m
     with monkeypatch.context() as patch:
         patch.setattr(m,'atomic_write',lambda *a,**kw:(_ for _ in ()).throw(OSError('injected')))
         with pytest.raises(OSError):t.memory_commit()
@@ -56,7 +56,7 @@ def test_failed_replace_recovery(tmp_path,monkeypatch):
 
 def test_crash_after_replace(tmp_path,monkeypatch):
     _,p=seed(tmp_path);t=MemoryTools(p,PASS,tmp_path/'staged');t.memory_ingest('I prefer Java','preference',.99)
-    import core.live_commit as m
+    import chronoseed.core.live_commit as m
     original=m.atomic_write
     def fail(*a,**kw):original(*a,**kw);raise OSError('crash after replace')
     with monkeypatch.context() as patch:
@@ -73,7 +73,7 @@ def test_cli(tmp_path,monkeypatch,capsys):
         if cmd[0]=='mcp-config':assert PASS not in json.dumps(result) and '--live-commit' in result['mcpServers']['chronoseed']['args']
 
 def test_mcp_commit_discovery(tmp_path):
-    _,p=seed(tmp_path);from integrations.mcp_server import StdioServer
+    _,p=seed(tmp_path);from chronoseed.integrations.mcp_server import StdioServer
     s=StdioServer(MemoryTools(p,PASS,tmp_path/'staged'));s.dispatch({'jsonrpc':'2.0','id':1,'method':'initialize','params':{}});s.dispatch({'jsonrpc':'2.0','method':'notifications/initialized'});r=s.dispatch({'jsonrpc':'2.0','id':2,'method':'tools/list'});assert 'memory_commit' in {t['name'] for t in r['result']['tools']}
 
 def test_cross_instance_refresh(tmp_path):

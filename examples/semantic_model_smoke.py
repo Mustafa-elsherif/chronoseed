@@ -3,10 +3,10 @@ import argparse,json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from datetime import datetime,timezone
-from core.semantic import load_embedding,load_nli
-from core.ingestion import MemoryStore,MemoryEvent
-from core.consolidation import run_sleep_cycle
-from core.seed_packer import build_seed
+from chronoseed.core.semantic import load_embedding,load_nli
+from chronoseed.core.ingestion import MemoryStore,MemoryEvent
+from chronoseed.core.consolidation import run_sleep_cycle
+from chronoseed.core.seed_packer import build_seed
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--embedding',required=True);p.add_argument('--nli',required=True);p.add_argument('--backend',choices=['torch','onnx'],default='torch');a=p.parse_args()

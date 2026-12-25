@@ -4,7 +4,7 @@ on:
   push:
     paths:
       - '.github/workflows/rc1-models.yml'
-      - 'core/semantic.py'
+      - 'chronoseed/core/semantic.py'
       - 'examples/nli_calibration_eval.py'
       - 'examples/onnx_benchmark.py'
 permissions:

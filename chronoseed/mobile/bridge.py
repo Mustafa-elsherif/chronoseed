@@ -6,10 +6,17 @@ from fastapi.responses import FileResponse,Response,JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.exceptions import RequestValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
-from integrations.mcp_server import MemoryTools,IngestArgs,QueryArgs
-from core.seed_packer import encrypt_seed
-from api.main import BodyLimit
-from core.adapter import ContextInjector
+from chronoseed.integrations.mcp_server import MemoryTools,IngestArgs,QueryArgs
+from chronoseed.core.seed_packer import encrypt_seed
+from chronoseed.api.main import BodyLimit
+from chronoseed.core.adapter import ContextInjector
+
+def pwa_directory():
+    """The web app: beside the package when installed, in mobile/pwa in a checkout."""
+    package=Path(__file__).parents[1]
+    for path in (package/'pwa',package.parent/'mobile'/'pwa'):
+        if (path/'manifest.json').is_file():return path
+    raise FileNotFoundError('The web app is missing from this installation')
 
 def create_mobile(root,secret,*,token=None,hosts=()):
     root=Path(root);tools=MemoryTools(root/'identity.cseed',secret,root/'staging');key=token or secrets.token_urlsafe(32)
@@ -39,7 +46,7 @@ def create_mobile(root,secret,*,token=None,hosts=()):
         return Response(data,media_type='application/octet-stream',headers={'Content-Disposition':'attachment; filename="identity.cseed"'})
     @app.exception_handler(ValueError)
     async def rejected(request,exc):return JSONResponse({'detail':'Memory operation rejected'},400)
-    path=Path(__file__).parent/'pwa';app.mount('/',StaticFiles(directory=path,html=True),name='pwa');return app
+    app.mount('/',StaticFiles(directory=pwa_directory(),html=True),name='pwa');return app
 
 def serve(root,secret,port=8767,hosts=()):
     import uvicorn

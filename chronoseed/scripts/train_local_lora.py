@@ -2,8 +2,8 @@
 from __future__ import annotations
 import argparse,getpass,os
 from pathlib import Path
-from core.adapter import export_peft_lora_config,training_pairs
-from core.seed_packer import import_seed
+from chronoseed.core.adapter import export_peft_lora_config,training_pairs
+from chronoseed.core.seed_packer import import_seed
 
 def train(model_path:Path,seed_path:Path,output:Path,password:str,*,steps:int=20,lr:float=2e-4,device:str='cpu'):
     if not model_path.is_dir() or output.exists() or not 1<=steps<=1000:raise ValueError('Local model directory, new output directory and bounded steps required')

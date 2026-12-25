@@ -3,13 +3,13 @@ import json,os,sys,subprocess,sqlite3
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
-from core.ingestion import MemoryStore,MemoryEvent,Claim,embedding_for
-from core.semantic import NLIScores,load_embedding,load_nli,project96
-from core.consolidation import run_sleep_cycle
-from core.seed_packer import SeedPacker,build_seed,import_seed
-from core.adapter import training_pairs,export_peft_lora_config,MockAdapter
-from api.main import create_app
-from integrations.mcp_server import MemoryTools,StdioServer
+from chronoseed.core.ingestion import MemoryStore,MemoryEvent,Claim,embedding_for
+from chronoseed.core.semantic import NLIScores,load_embedding,load_nli,project96
+from chronoseed.core.consolidation import run_sleep_cycle
+from chronoseed.core.seed_packer import SeedPacker,build_seed,import_seed
+from chronoseed.core.adapter import training_pairs,export_peft_lora_config,MockAdapter
+from chronoseed.api.main import create_app
+from chronoseed.integrations.mcp_server import MemoryTools,StdioServer
 from examples.benchmark_realistic import run
 NOW=datetime(2026,1,1,tzinfo=timezone.utc);PASS='correct-horse-storage-key';TOKEN='local-test-token-1234567890'
 def event(text,id='a',ts='2024-01-01T00:00:00Z'):
@@ -60,7 +60,7 @@ def seed_file(tmp_path):
 
 def test_mcp_stdio_actual_process(tmp_path):
     p=seed_file(tmp_path);messages=[{'jsonrpc':'2.0','id':1,'method':'initialize','params':{'protocolVersion':'2025-11-25','capabilities':{},'clientInfo':{'name':'test','version':'1'}}},{'jsonrpc':'2.0','method':'notifications/initialized'},{'jsonrpc':'2.0','id':2,'method':'tools/list'},{'jsonrpc':'2.0','id':3,'method':'tools/call','params':{'name':'memory_query','arguments':{'query':'Which language?','max_tokens':256}}},{'jsonrpc':'2.0','id':4,'method':'tools/call','params':{'name':'memory_ingest','arguments':{'content':'I prefer Java','modality':'preference','salience':.9}}},{'jsonrpc':'2.0','id':5,'method':'tools/call','params':{'name':'memory_status','arguments':{}}}]
-    r=subprocess.run([sys.executable,'-m','integrations.mcp_server','--seed',str(p),'--root',str(tmp_path/'mcp')],input='\n'.join(map(json.dumps,messages))+'\n',text=True,capture_output=True,env={**os.environ,'CHRONOSEED_SEED_PASSPHRASE':PASS},timeout=15,check=True);out={x['id']:x['result'] for x in map(json.loads,r.stdout.splitlines())};assert len(out[2]['tools'])==3;assert 'Rust' in out[3]['content'][0]['text'];assert json.loads(out[4]['content'][0]['text'])['staged'];assert json.loads(out[5]['content'][0]['text'])['pending']==1
+    r=subprocess.run([sys.executable,'-m','chronoseed.integrations.mcp_server','--seed',str(p),'--root',str(tmp_path/'mcp')],input='\n'.join(map(json.dumps,messages))+'\n',text=True,capture_output=True,env={**os.environ,'CHRONOSEED_SEED_PASSPHRASE':PASS},timeout=15,check=True);out={x['id']:x['result'] for x in map(json.loads,r.stdout.splitlines())};assert len(out[2]['tools'])==3;assert 'Rust' in out[3]['content'][0]['text'];assert json.loads(out[4]['content'][0]['text'])['staged'];assert json.loads(out[5]['content'][0]['text'])['pending']==1
 
 def test_training_pairs_and_lora_config(tmp_path):
     seed=import_seed(seed_file(tmp_path),PASS);pairs=training_pairs(seed);assert len(pairs)==2 and 'Rust' in json.dumps(pairs) and 'Python' not in json.dumps(pairs);assert export_peft_lora_config()['task_type']=='CAUSAL_LM'

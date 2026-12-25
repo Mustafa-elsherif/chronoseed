@@ -3,7 +3,6 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "chronoseed"
-version = "1.0.0"
 description = "Portable, time-aware memory for AI: facts with the period in which they held, in one encrypted file that you own"
 requires-python = ">=3.11"
 readme = "README.md"
@@ -20,7 +19,7 @@ classifiers = [
   "Topic :: Scientific/Engineering :: Artificial Intelligence",
   "Topic :: Security :: Cryptography",
 ]
-dynamic = ["dependencies"]
+dynamic = ["dependencies", "version"]
 [project.urls]
 Homepage = "https://chronoseed-app.onrender.com/"
 Documentation = "https://github.com/Mustafa-elsherif/chronoseed/blob/main/docs/ARCHITECTURE.md"
@@ -31,13 +30,19 @@ zstd = ["zstandard>=0.23,<1"]
 mcp = ["mcp>=1.10,<2"]
 models = ["sentence-transformers>=4,<6", "transformers>=4.48,<5", "onnxruntime>=1.20,<2"]
 [project.scripts]
-chronoseed = "cli.chronoseed_cli:main"
-chronoseed-relay = "sync.relay_server:main"
+chronoseed = "chronoseed.cli.chronoseed_cli:main"
+chronoseed-relay = "chronoseed.sync.relay_server:main"
 [tool.setuptools.dynamic]
 dependencies = {file = ["requirements.txt"]}
-[tool.setuptools.packages.find]
-include = ["core*", "api*", "integrations*", "scripts*", "cli*", "sync*", "mobile*"]
+version = {attr = "chronoseed.__version__"}
+[tool.setuptools]
+packages = [
+  "chronoseed", "chronoseed.api", "chronoseed.cli", "chronoseed.core", "chronoseed.integrations",
+  "chronoseed.mobile", "chronoseed.scripts", "chronoseed.sync", "chronoseed.pwa",
+]
+# The web app is also published on its own from mobile/pwa, so it stays there and is mapped into the package.
+package-dir = { "chronoseed" = "chronoseed", "chronoseed.pwa" = "mobile/pwa" }
 [tool.setuptools.package-data]
-mobile = ["pwa/*.html", "pwa/*.css", "pwa/*.js", "pwa/*.json", "pwa/*.svg", "pwa/*.png"]
+"chronoseed.pwa" = ["*.html", "*.css", "*.js", "*.json", "*.svg", "*.png"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]

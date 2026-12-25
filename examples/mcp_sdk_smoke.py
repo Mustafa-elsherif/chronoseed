@@ -3,9 +3,9 @@ import asyncio,os,sys,json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from datetime import datetime,timezone
-from core.ingestion import MemoryStore,MemoryEvent
-from core.consolidation import run_sleep_cycle
-from core.seed_packer import SeedPacker
+from chronoseed.core.ingestion import MemoryStore,MemoryEvent
+from chronoseed.core.consolidation import run_sleep_cycle
+from chronoseed.core.seed_packer import SeedPacker
 
 async def main():
     from mcp import ClientSession,StdioServerParameters
@@ -13,7 +13,7 @@ async def main():
     with TemporaryDirectory() as root:
         p=Path(root);store=MemoryStore(p/'origin.sqlite');store.ingest(MemoryEvent(timestamp='2025-12-01T00:00:00Z',modality='preference',content='I prefer Rust',salience_score=.99));run_sleep_cycle(store,datetime(2026,1,1,tzinfo=timezone.utc));secret='fictional-mcp-demo-only';SeedPacker(store).export_seed(p/'demo.cseed',secret)
         for extra in ([],['--sdk']):
-            server=StdioServerParameters(command=sys.executable,args=['-m','integrations.mcp_server','--seed',str(p/'demo.cseed'),'--root',str(p/'pending'),*extra],env={**os.environ,'CHRONOSEED_SEED_PASSPHRASE':secret})
+            server=StdioServerParameters(command=sys.executable,args=['-m','chronoseed.integrations.mcp_server','--seed',str(p/'demo.cseed'),'--root',str(p/'pending'),*extra],env={**os.environ,'CHRONOSEED_SEED_PASSPHRASE':secret})
             async with stdio_client(server) as (read,write):
                 async with ClientSession(read,write) as session:
                     await session.initialize();tools=await session.list_tools();assert {x.name for x in tools.tools}=={'memory_query','memory_ingest','memory_status'}

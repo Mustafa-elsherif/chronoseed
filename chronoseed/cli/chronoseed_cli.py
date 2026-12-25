@@ -2,10 +2,10 @@
 from __future__ import annotations
 import argparse,getpass,json,os,sys
 from pathlib import Path
-from core.ingestion import MemoryStore
-from core.consolidation import run_sleep_cycle
-from core.seed_packer import SeedPacker,import_seed,encrypt_seed,atomic_write
-from integrations.mcp_server import MemoryTools
+from chronoseed.core.ingestion import MemoryStore
+from chronoseed.core.consolidation import run_sleep_cycle
+from chronoseed.core.seed_packer import SeedPacker,import_seed,encrypt_seed,atomic_write
+from chronoseed.integrations.mcp_server import MemoryTools
 
 def password():return os.environ.get('CHRONOSEED_SEED_PASSPHRASE') or getpass.getpass('Seed passphrase: ')
 def main(argv=None):
@@ -21,12 +21,12 @@ def main(argv=None):
     a=p.parse_args(argv);root=a.root.expanduser().resolve();seed=root/'identity.cseed';pending=root/'staging'
     try:
         if a.command=='pair':
-            from sync.client import pair
+            from chronoseed.sync.client import pair
             if a.pull and a.receive:raise ValueError('Choose receive or pull')
             if not a.pull and not a.relay:raise ValueError('--relay required')
             result=pair(root,a.relay,a.receive,a.pull,passphrase=None if a.receive or a.pull else password())
             if not a.pull and (a.qr or sys.stderr.isatty()):
-                from sync.client import print_pair_qr
+                from chronoseed.sync.client import print_pair_qr
                 print_pair_qr(result,sys.stderr)
         elif a.command=='export':
             destination=a.path.expanduser().resolve()
@@ -35,11 +35,11 @@ def main(argv=None):
             atomic_write(destination,encrypt_seed(import_seed(seed,secret),secret,compression=a.compression),overwrite=False)
             result={'exported':str(destination),'compression':a.compression}
         elif a.command=='mobile':
-            from mobile.bridge import serve
+            from chronoseed.mobile.bridge import serve
             serve(root,password(),a.port,tuple(a.host));return 0
         elif a.command=='mcp-config':
             # No secret is printed: configure the environment in the client separately.
-            result={'mcpServers':{'chronoseed':{'command':sys.executable,'args':['-m','integrations.mcp_server','--seed',str(seed),'--root',str(pending),'--live-commit'],'env':{'CHRONOSEED_SEED_PASSPHRASE':'REPLACE_WITH_YOUR_LOCAL_PASSPHRASE'}}}}
+            result={'mcpServers':{'chronoseed':{'command':sys.executable,'args':['-m','chronoseed.integrations.mcp_server','--seed',str(seed),'--root',str(pending),'--live-commit'],'env':{'CHRONOSEED_SEED_PASSPHRASE':'REPLACE_WITH_YOUR_LOCAL_PASSPHRASE'}}}}
         else:
             secret=password()
             if a.command=='init':

@@ -7,9 +7,10 @@ from contextlib import nullcontext
 from pathlib import Path
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from typing import Literal
-from core.adapter import MockAdapter, ContextInjector
-from core.ingestion import MemoryStore, MemoryEvent, utc_now
-from core.live_commit import LiveCommit
+from chronoseed import __version__
+from chronoseed.core.adapter import MockAdapter, ContextInjector
+from chronoseed.core.ingestion import MemoryStore, MemoryEvent, utc_now
+from chronoseed.core.live_commit import LiveCommit
 
 class QueryArgs(BaseModel):
     model_config=ConfigDict(extra='forbid')
@@ -81,7 +82,7 @@ class StdioServer:
         if 'id' not in msg:return None
         if method=='initialize':
             requested=params.get('protocolVersion');self.initialized=True;self.ready=False
-            result={'protocolVersion':requested if requested in VERSIONS else VERSIONS[0],'capabilities':{'tools':{'listChanged':False}},'serverInfo':{'name':'chronoseed','version':'1.0.0'}}
+            result={'protocolVersion':requested if requested in VERSIONS else VERSIONS[0],'capabilities':{'tools':{'listChanged':False}},'serverInfo':{'name':'chronoseed','version':__version__}}
         elif method=='ping':result={}
         elif not self.ready:return error(-32002,'Server not initialized')
         elif method=='tools/list':result={'tools':[{'name':n,'description':d,'inputSchema':m.model_json_schema()} for n,(m,d) in self.methods.items()]}

@@ -3,7 +3,7 @@ import json,os
 from pathlib import Path
 from urllib.parse import urlsplit,quote
 from urllib.request import Request,urlopen,HTTPRedirectHandler,build_opener
-from core.seed_packer import _read_file,atomic_write,MAX_BYTES,decrypt_seed,encrypt_seed,MAGIC_COMPRESSED,HEADER_LEN,_key
+from chronoseed.core.seed_packer import _read_file,atomic_write,MAX_BYTES,decrypt_seed,encrypt_seed,MAGIC_COMPRESSED,HEADER_LEN,_key
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from .relay_server import opaque
 class NoRedirect(HTTPRedirectHandler):

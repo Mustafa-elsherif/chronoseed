@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import Response
 from fastapi.middleware.cors import CORSMiddleware
-from core.seed_packer import MAGIC,MAGIC_COMPRESSED,HEADER_LEN,MAX_BYTES
+from chronoseed.core.seed_packer import MAGIC,MAGIC_COMPRESSED,HEADER_LEN,MAX_BYTES
 
 @dataclass
 class Transfer:

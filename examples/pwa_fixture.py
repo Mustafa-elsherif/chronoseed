@@ -1,9 +1,9 @@
 """Generate fictional browser fixtures, never real user data."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from core.ingestion import MemoryStore,MemoryEvent,utc_now
-from core.consolidation import run_sleep_cycle
-from core.seed_packer import build_seed,encrypt_seed
+from chronoseed.core.ingestion import MemoryStore,MemoryEvent,utc_now
+from chronoseed.core.consolidation import run_sleep_cycle
+from chronoseed.core.seed_packer import build_seed,encrypt_seed
 PASS='fictional-launch-passphrase'
 def main():
     out=Path('artifacts/pwa');out.mkdir(parents=True,exist_ok=True)

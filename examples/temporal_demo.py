@@ -3,10 +3,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import secrets,json
-from core.ingestion import MemoryEvent, MemoryStore
-from core.consolidation import run_sleep_cycle
-from core.seed_packer import SeedPacker
-from core.adapter import MockAdapter
+from chronoseed.core.ingestion import MemoryEvent, MemoryStore
+from chronoseed.core.consolidation import run_sleep_cycle
+from chronoseed.core.seed_packer import SeedPacker
+from chronoseed.core.adapter import MockAdapter
 
 
 def main():

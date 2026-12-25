@@ -2,7 +2,7 @@
 import argparse,json,itertools
 from dataclasses import asdict
 from pathlib import Path
-from core.semantic import load_embedding,load_nli,similarity,NLIGate
+from chronoseed.core.semantic import load_embedding,load_nli,similarity,NLIGate
 LABELS=('entailment','neutral','contradiction')
 # Ten per label in each disjoint split. Same-topic neutral examples are intentional.
 CAL={

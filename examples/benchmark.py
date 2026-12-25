@@ -3,10 +3,10 @@ import argparse,json,platform,secrets,time
 from datetime import datetime,timedelta,timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from core.ingestion import MemoryEvent,MemoryStore,Claim
-from core.consolidation import run_sleep_cycle
-from core.seed_packer import SeedPacker
-from core.adapter import MockAdapter
+from chronoseed.core.ingestion import MemoryEvent,MemoryStore,Claim
+from chronoseed.core.consolidation import run_sleep_cycle
+from chronoseed.core.seed_packer import SeedPacker
+from chronoseed.core.adapter import MockAdapter
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--events',type=int,default=1000);a=p.parse_args()

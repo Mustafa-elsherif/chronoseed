@@ -3,8 +3,7 @@ on:
   push:
     paths:
       - 'mobile/**'
-      - 'sync/**'
-      - 'cli/**'
+      - 'chronoseed/**'
       - 'pyproject.toml'
       - 'tests/test_v100_launch.py'
       - 'examples/pwa*'
@@ -58,10 +57,11 @@ jobs:
       - run: |
           python -m venv --system-site-packages /tmp/chrono-wheel
           /tmp/chrono-wheel/bin/pip install --no-deps dist/*.whl
+          python -c "import glob,zipfile; n={f.split('/')[0] for f in zipfile.ZipFile(glob.glob('dist/*.whl')[0]).namelist()}; assert all(x.startswith('chronoseed') for x in n), n"
           cd /tmp
           /tmp/chrono-wheel/bin/chronoseed --help
           /tmp/chrono-wheel/bin/chronoseed-relay --help
-          /tmp/chrono-wheel/bin/python -c 'from pathlib import Path; import mobile; assert (Path(mobile.__file__).parent / "pwa/manifest.json").is_file()'
+          /tmp/chrono-wheel/bin/python -c 'from pathlib import Path; from chronoseed.mobile.bridge import pwa_directory; assert (pwa_directory() / "manifest.json").is_file()'
       - uses: actions/upload-artifact@v4
         with:
           name: distributions

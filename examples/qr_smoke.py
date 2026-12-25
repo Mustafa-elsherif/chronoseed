@@ -2,7 +2,7 @@
 import io
 import cv2
 import numpy as np
-from sync.client import print_pair_qr,pair_link
+from chronoseed.sync.client import print_pair_qr,pair_link
 p={'relay':'https://chronoseed-relay.onrender.com','action':'pull','token':'x'*43,'expires_in':900}
 out=io.StringIO();print_pair_qr(p,out)
 rows=out.getvalue().splitlines()[1:]

@@ -2,13 +2,13 @@ import io,json
 from pathlib import Path
 from urllib.parse import urlsplit,unquote
 from fastapi.testclient import TestClient
-from core.seed_packer import import_seed,encrypt_seed,decrypt_seed
-from sync.client import browser_bytes,print_pair_qr,pair_link
-from sync.relay_server import create_relay
+from chronoseed.core.seed_packer import import_seed,encrypt_seed,decrypt_seed
+from chronoseed.sync.client import browser_bytes,print_pair_qr,pair_link
+from chronoseed.sync.relay_server import create_relay
 from tests.test_v100_launch import make_seed,PASS
 
 def test_mobile_codec_and_export(tmp_path,monkeypatch,capsys):
-    from cli.chronoseed_cli import main
+    from chronoseed.cli.chronoseed_cli import main
     root=make_seed(tmp_path,monkeypatch,capsys)
     seed=import_seed(root/'identity.cseed',PASS)
     raw=encrypt_seed(seed,PASS,compression='lzma')

@@ -4,10 +4,10 @@ import argparse,json,statistics,time,platform
 from datetime import datetime,timedelta,timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from core.ingestion import Claim,MemoryEvent,MemoryStore
-from core.consolidation import run_sleep_cycle
-from core.seed_packer import SeedPacker
-from core.adapter import MockAdapter
+from chronoseed.core.ingestion import Claim,MemoryEvent,MemoryStore
+from chronoseed.core.consolidation import run_sleep_cycle
+from chronoseed.core.seed_packer import SeedPacker
+from chronoseed.core.adapter import MockAdapter
 
 # Distinct natural-language observations, annotated slots only where no narrow parser exists.
 EVENTS=[
