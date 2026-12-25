@@ -1,0 +1,40 @@
+{
+  "provider": "onnx:model_quint8_avx2.onnx",
+  "session_providers": [
+    "CPUExecutionProvider"
+  ],
+  "torch_onnx_cosine": 0.991714358329773,
+  "torch_uncached": {
+    "mean_ms": 472.1162916428564,
+    "p95_ms": 487.67059779999397,
+    "recall_at_3": 0.9285714285714286,
+    "queries": 14
+  },
+  "onnx_uncached": {
+    "mean_ms": 142.15005821428608,
+    "p95_ms": 157.32280264999972,
+    "recall_at_3": 0.9285714285714286,
+    "queries": 14
+  },
+  "onnx_warm": {
+    "mean_ms": 2.022831928572021,
+    "p95_ms": 2.3237981500002998,
+    "recall_at_3": 0.9285714285714286,
+    "queries": 42
+  },
+  "cache_hits": 4892,
+  "cache_misses": 36,
+  "encrypted_sizes": {
+    "full_none": 34032,
+    "full_zlib": 8713,
+    "full_lzma": 8552,
+    "full_zstd": 8485,
+    "compact_none": 16107,
+    "compact_zlib": 2213,
+    "compact_lzma": 2344,
+    "compact_zstd": 2175
+  },
+  "scope": "Same CPU runner, 14 fictional queries; rank plus mock response, no LLM generation. Warm cache excludes initial model loading.",
+  "workflow": "https://github.com/Mustafa-elsherif/chronoseed/actions/runs/51770502368",
+  "source_commit": "5e5cc4f3077fb8d9bf0ae88737c256e1b323b81a"
+}

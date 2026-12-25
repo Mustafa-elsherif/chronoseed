@@ -79,9 +79,9 @@ class OnnxEmbedding:
 
 @dataclass(frozen=True)
 class NLIGate:
-    similarity_threshold:float=.45
-    margin:float=.35
-    probability:float=.90
+    similarity_threshold:float=.50
+    margin:float=.80
+    probability:float=.95
     def __post_init__(self):
         if not -1<=self.similarity_threshold<=1 or not 0<=self.margin<=1 or not 0<=self.probability<=1:raise ValueError('Invalid NLI thresholds')
     def classify(self,sim:float,scores:NLIScores|None)->str:

@@ -1,0 +1,200 @@
+{
+  "calibration_pairs": 30,
+  "evaluation_pairs": 30,
+  "model": "onnx:model_quint8_avx2.onnx",
+  "nli": "local-nli:nli",
+  "selected_gate": {
+    "similarity_threshold": 0.5,
+    "margin": 0.8,
+    "probability": 0.95
+  },
+  "calibration": {
+    "labels": [
+      "entailment",
+      "neutral",
+      "contradiction"
+    ],
+    "confusion_matrix": [
+      [
+        8,
+        2,
+        0
+      ],
+      [
+        0,
+        10,
+        0
+      ],
+      [
+        0,
+        0,
+        10
+      ]
+    ],
+    "accuracy": 0.9333333333333333,
+    "contradiction_precision": 1,
+    "contradiction_recall": 1,
+    "contradiction_f1": 1,
+    "false_positive_rate": 0,
+    "neutral_false_positive_rate": 0,
+    "pairs": 30
+  },
+  "baseline_argmax": {
+    "labels": [
+      "entailment",
+      "neutral",
+      "contradiction"
+    ],
+    "confusion_matrix": [
+      [
+        7,
+        1,
+        2
+      ],
+      [
+        0,
+        5,
+        5
+      ],
+      [
+        0,
+        0,
+        10
+      ]
+    ],
+    "accuracy": 0.7333333333333333,
+    "contradiction_precision": 0.5882352941176471,
+    "contradiction_recall": 1,
+    "contradiction_f1": 0.7407407407407407,
+    "false_positive_rate": 0.35,
+    "neutral_false_positive_rate": 0.5,
+    "pairs": 30
+  },
+  "v020_threshold": {
+    "labels": [
+      "entailment",
+      "neutral",
+      "contradiction"
+    ],
+    "confusion_matrix": [
+      [
+        6,
+        2,
+        2
+      ],
+      [
+        0,
+        7,
+        3
+      ],
+      [
+        0,
+        0,
+        10
+      ]
+    ],
+    "accuracy": 0.7666666666666667,
+    "contradiction_precision": 0.6666666666666666,
+    "contradiction_recall": 1,
+    "contradiction_f1": 0.8,
+    "false_positive_rate": 0.25,
+    "neutral_false_positive_rate": 0.3,
+    "pairs": 30
+  },
+  "rc1_default": {
+    "labels": [
+      "entailment",
+      "neutral",
+      "contradiction"
+    ],
+    "confusion_matrix": [
+      [
+        6,
+        2,
+        2
+      ],
+      [
+        0,
+        10,
+        0
+      ],
+      [
+        0,
+        2,
+        8
+      ]
+    ],
+    "accuracy": 0.8,
+    "contradiction_precision": 0.8,
+    "contradiction_recall": 0.8,
+    "contradiction_f1": 0.8000000000000002,
+    "false_positive_rate": 0.1,
+    "neutral_false_positive_rate": 0,
+    "pairs": 30
+  },
+  "calibrated": {
+    "labels": [
+      "entailment",
+      "neutral",
+      "contradiction"
+    ],
+    "confusion_matrix": [
+      [
+        6,
+        2,
+        2
+      ],
+      [
+        0,
+        10,
+        0
+      ],
+      [
+        0,
+        2,
+        8
+      ]
+    ],
+    "accuracy": 0.8,
+    "contradiction_precision": 0.8,
+    "contradiction_recall": 0.8,
+    "contradiction_f1": 0.8000000000000002,
+    "false_positive_rate": 0.1,
+    "neutral_false_positive_rate": 0,
+    "pairs": 30
+  },
+  "scope": "Hand-authored disjoint fictional pairs; rates are not general population estimates. Neutral abstentions include gate rejections.",
+  "rc1_provisional": {
+    "labels": [
+      "entailment",
+      "neutral",
+      "contradiction"
+    ],
+    "confusion_matrix": [
+      [
+        6,
+        2,
+        2
+      ],
+      [
+        0,
+        9,
+        1
+      ],
+      [
+        0,
+        1,
+        9
+      ]
+    ],
+    "accuracy": 0.8,
+    "contradiction_precision": 0.75,
+    "contradiction_recall": 0.9,
+    "contradiction_f1": 0.8181818181818182,
+    "false_positive_rate": 0.15,
+    "neutral_false_positive_rate": 0.1,
+    "pairs": 30
+  },
+  "workflow": "https://github.com/Mustafa-elsherif/chronoseed/actions/runs/51770502368",
+  "source_commit": "5e5cc4f3077fb8d9bf0ae88737c256e1b323b81a"
+}
