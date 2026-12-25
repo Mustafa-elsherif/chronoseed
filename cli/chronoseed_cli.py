@@ -4,7 +4,7 @@ import argparse,getpass,json,os,sys
 from pathlib import Path
 from core.ingestion import MemoryStore
 from core.consolidation import run_sleep_cycle
-from core.seed_packer import SeedPacker
+from core.seed_packer import SeedPacker,import_seed,encrypt_seed,atomic_write
 from integrations.mcp_server import MemoryTools
 
 def password():return os.environ.get('CHRONOSEED_SEED_PASSPHRASE') or getpass.getpass('Seed passphrase: ')
@@ -15,6 +15,8 @@ def main(argv=None):
     ing=sub.add_parser('ingest');ing.add_argument('content');ing.add_argument('--modality',choices=['text','note','preference','decision','fact'],default='note');ing.add_argument('--salience',type=float,default=.5)
     q=sub.add_parser('query');q.add_argument('question');q.add_argument('--max-tokens',type=int,default=768)
     pair=sub.add_parser('pair');pair.add_argument('--relay');pair.add_argument('--receive',action='store_true');pair.add_argument('--pull',action='store_true')
+    pair.add_argument('--qr',action='store_true',help='Print terminal QR to stderr even when redirected')
+    exp=sub.add_parser('export');exp.add_argument('path',type=Path);exp.add_argument('--compression',choices=['zlib','none','lzma','zstd'],default='zlib')
     mob=sub.add_parser('mobile');mob.add_argument('--port',type=int,default=8767);mob.add_argument('--host',action='append',default=[])
     a=p.parse_args(argv);root=a.root.expanduser().resolve();seed=root/'identity.cseed';pending=root/'staging'
     try:
@@ -22,7 +24,16 @@ def main(argv=None):
             from sync.client import pair
             if a.pull and a.receive:raise ValueError('Choose receive or pull')
             if not a.pull and not a.relay:raise ValueError('--relay required')
-            result=pair(root,a.relay,a.receive,a.pull)
+            result=pair(root,a.relay,a.receive,a.pull,passphrase=None if a.receive or a.pull else password())
+            if not a.pull and (a.qr or sys.stderr.isatty()):
+                from sync.client import print_pair_qr
+                print_pair_qr(result,sys.stderr)
+        elif a.command=='export':
+            destination=a.path.expanduser().resolve()
+            if destination.suffix!='.cseed' or a.path.is_symlink():raise ValueError('Expected a new .cseed file')
+            secret=password()
+            atomic_write(destination,encrypt_seed(import_seed(seed,secret),secret,compression=a.compression),overwrite=False)
+            result={'exported':str(destination),'compression':a.compression}
         elif a.command=='mobile':
             from mobile.bridge import serve
             serve(root,password(),a.port,tuple(a.host));return 0

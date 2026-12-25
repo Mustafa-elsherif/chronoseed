@@ -1,6 +1,7 @@
 """Volatile, bounded ciphertext relay. Capabilities authorize one upload and one download."""
 from __future__ import annotations
-import argparse, asyncio, hashlib, secrets, threading, time
+import argparse, asyncio, hashlib, secrets, threading, time, os
+from urllib.parse import urlsplit
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from fastapi import FastAPI, HTTPException, Request
@@ -23,6 +24,9 @@ def digest(token: str)->str:return hashlib.sha256(token.encode()).hexdigest()
 
 def create_relay(*,ttl:float=900,clock=time.monotonic,origins:tuple[str,...]=(),max_pairs:int=32,max_total:int=32*1024*1024)->FastAPI:
     if not 0<ttl<=900 or not 1<=max_pairs<=256 or max_total<1:raise ValueError('Invalid relay limits')
+    for origin in origins:
+        u=urlsplit(origin)
+        if u.scheme not in ('https','http') or not u.hostname or u.username or u.password or u.path or u.query or u.fragment or '*' in origin or (u.scheme=='http' and u.hostname not in ('127.0.0.1','localhost','::1')):raise ValueError('Use exact HTTPS origins or loopback HTTP origins')
     slots:dict[str,Transfer]={};lock=threading.RLock()
     def prune():
         for k in list(slots):
@@ -49,6 +53,8 @@ def create_relay(*,ttl:float=900,clock=time.monotonic,origins:tuple[str,...]=(),
         h=request.headers.get('authorization','')
         if not h.startswith('Bearer ') or not 40<=len(h[7:])<=100:raise HTTPException(401,'Missing transfer capability')
         return digest(h[7:])
+    @app.get('/health')
+    def health():return {'status':'ok'}
     @app.post('/sync/pair')
     async def pair(request:Request):
         async for chunk in request.stream():
@@ -92,6 +98,8 @@ def create_relay(*,ttl:float=900,clock=time.monotonic,origins:tuple[str,...]=(),
 
 def main():
     import uvicorn
-    p=argparse.ArgumentParser();p.add_argument('--port',type=int,default=8766);p.add_argument('--origin',action='append',default=[]);a=p.parse_args()
-    uvicorn.run(create_relay(origins=tuple(a.origin)),host='127.0.0.1',port=a.port,access_log=False)
+    p=argparse.ArgumentParser();p.add_argument('--port',type=int,default=int(os.getenv('PORT','8766')));p.add_argument('--origin',action='append',default=[]);p.add_argument('--host',choices=['127.0.0.1','0.0.0.0'],default='127.0.0.1');a=p.parse_args()
+    origins=tuple(a.origin or [x.strip() for x in os.getenv('CHRONOSEED_RELAY_ORIGINS','').split(',') if x.strip()])
+    if a.host=='0.0.0.0' and not origins:raise ValueError('Public relay requires explicit CHRONOSEED_RELAY_ORIGINS')
+    uvicorn.run(create_relay(origins=origins),host=a.host,port=a.port,access_log=False,workers=1,limit_concurrency=32,timeout_keep_alive=5)
 if __name__=='__main__':main()

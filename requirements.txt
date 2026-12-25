@@ -4,3 +4,4 @@ pydantic>=2.8,<3
 numpy>=1.26,<3
 networkx>=3.5,<4
 cryptography>=43,<50
+qrcode>=8,<9
