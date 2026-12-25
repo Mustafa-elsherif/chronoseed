@@ -11,5 +11,5 @@ def main():
         s=MemoryStore(Path(tmp)/'memory.sqlite',passphrase=PASS)
         s.ingest(MemoryEvent(timestamp=utc_now(),modality='preference',content='I prefer Rust',salience_score=.99));run_sleep_cycle(s)
         seed=build_seed(s)
-        for codec in ('none','zlib'):(out/(codec+'.cseed')).write_bytes(encrypt_seed(seed,PASS,compression=codec))
+        for codec in ('none','zlib','lzma'):(out/(codec+'.cseed')).write_bytes(encrypt_seed(seed,PASS,compression=codec))
 if __name__=='__main__':main()

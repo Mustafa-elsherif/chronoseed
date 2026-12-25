@@ -8,6 +8,11 @@ on:
       - 'pyproject.toml'
       - 'tests/test_v100_launch.py'
       - 'examples/pwa*'
+      - 'examples/qr_smoke.py'
+      - 'tests/test_polish.py'
+      - 'Dockerfile'
+      - 'render.yaml'
+      - 'requirements.txt'
       - '.github/workflows/release.yml'
   workflow_dispatch:
     inputs:
@@ -32,12 +37,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: pip install -r requirements-dev.txt build twine playwright zstandard
+      - run: pip install -r requirements-dev.txt build twine playwright zstandard pyyaml opencv-python-headless
       - run: python -m pytest -q
       - run: python -m examples.pwa_fixture
       - run: node examples/pwa_crypto_smoke.mjs artifacts/pwa/none.cseed artifacts/pwa/zlib.cseed
+      - run: python -m examples.qr_smoke
+      - run: python -c "import yaml; d=yaml.safe_load(open('render.yaml')); assert d['services'][0]['healthCheckPath']=='/health' and d['services'][0]['plan']=='free'"
       - run: python -m playwright install --with-deps chromium
       - run: python -m examples.pwa_browser_smoke
+      - run: python -m examples.pwa_polish_smoke
+      - run: docker build -t chronoseed-relay:ci .
+      - name: Container health and exact-origin CORS
+        run: |
+          docker run -d --name chrono-relay -p 127.0.0.1:18766:10000 -e PORT=10000 -e CHRONOSEED_RELAY_ORIGINS=https://mustafa-elsherif.github.io chronoseed-relay:ci
+          trap 'docker rm -f chrono-relay' EXIT
+          curl --retry 15 --retry-connrefused --retry-delay 1 --fail http://127.0.0.1:18766/health
+          curl -fsS -D /tmp/headers -o /dev/null -X OPTIONS -H 'Origin: https://mustafa-elsherif.github.io' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: authorization,content-type' http://127.0.0.1:18766/sync/push
+          grep -i 'access-control-allow-origin: https://mustafa-elsherif.github.io' /tmp/headers
       - run: python -m build && python -m twine check dist/*
       - run: |
           python -m venv --system-site-packages /tmp/chrono-wheel
@@ -53,7 +69,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: mobile-browser-evidence
-          path: artifacts/pwa/mobile.png
+          path: artifacts/pwa/*.png
   publish:
     if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
     needs: verify

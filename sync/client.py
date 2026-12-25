@@ -37,7 +37,7 @@ def print_pair_qr(payload,stream):
     qr=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,box_size=1,border=4)
     qr.add_data(pair_link(payload));qr.make(fit=True)
     print('Scan privately; this is a single-use transfer capability, not your passphrase.',file=stream)
-    qr.print_ascii(out=stream,tty=False,invert=True)
+    qr.print_ascii(out=stream,tty=stream.isatty(),invert=True)
 
 def pair(root,relay,receive=False,pull=False,*,passphrase=None):
     root=Path(root);pending=root/'pairing.json'

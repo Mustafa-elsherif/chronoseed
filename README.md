@@ -1,104 +1,111 @@
-# ChronoSeed v1.0.0 — local-first portable AI memory
+<div align="center">
 
-## Quick Start (30 seconds)
+# ChronoSeed
 
-**After PyPI publication is confirmed** (not yet published by this repository update):
+**Your memory. Your identity. Any AI.**
+
+Portable Dynamic Temporal Neural Memory Protocol
+
+[![Live demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-6152c8)](https://mustafa-elsherif.github.io/chronoseed/) [![CI](https://github.com/Mustafa-elsherif/chronoseed/actions/workflows/ci.yml/badge.svg)](https://github.com/Mustafa-elsherif/chronoseed/actions/workflows/ci.yml) [![Python](https://img.shields.io/badge/Python-3.11%2B-3776ab)](https://www.python.org/) [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE) [![Version](https://img.shields.io/badge/version-1.0.0-6152c8)](pyproject.toml)
+
+[Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md) · [Measured results](docs/RELEASE_100_VERIFICATION.md) · [Deployment](docs/DISTRIBUTION.md)
+
+</div>
+
+ChronoSeed is a local-first research system for portable, time-aware AI memory. It consolidates structured observations into an evolving identity, preserves superseded facts, and exports an authenticated encrypted `.cseed` file. No mandatory cloud service.
+
+## Why ChronoSeed?
+
+| Conventional RAG (typical) | ChronoSeed |
+| --- | --- |
+| Retrieves passages from a corpus or chat logs | Builds active semantic anchors with temporal validity |
+| Stale facts may compete with newer passages | Explicit supersession and mathematical forgetting |
+| Persistence usually depends on an index/store | Portable AES-256-GCM encrypted artifact |
+| Retrieval context may contain raw passages | Bounded identity kernel; no raw transcripts in the seed |
+| Model/application integration varies | Local MCP, provider adapters and browser inspection |
+
+These are design distinctions, not a claim that all RAG systems lack these capabilities or that ChronoSeed outperforms every alternative.
+
+## 30-second quick start
+
+**Try in browser.** Open the [PWA](https://mustafa-elsherif.github.io/chronoseed/) after Pages is enabled and choose **Try live demo**. The fictional timeline requires no account, seed, or backend. For sensitive memory, prefer the locally served copy and trust the deployment origin.
+
+**Install the CLI.** Public PyPI publication is not yet confirmed. After the owner publishes it, use `pip install chronoseed`. Until then:
 
 ```bash
-pip install chronoseed
-```
-
-For now, clone the repository and run `pip install .`, or install the built wheel. Then:
-
-```bash
+git clone https://github.com/Mustafa-elsherif/chronoseed.git
+cd chronoseed
+pip install .
 chronoseed init
 chronoseed ingest "I prefer Rust" --modality preference --salience 0.9
 chronoseed commit
 chronoseed query "Which language do I prefer?"
-chronoseed mcp-config
-chronoseed mobile
 ```
 
-Choose a private passphrase (12+ characters). Open `http://127.0.0.1:8767` and enter the displayed bearer token to connect to the same desktop identity. Use `chronoseed mcp-config` for a local MCP client; supply the passphrase in the local client's environment, never in public config. For a phone, serve the bridge through a **private HTTPS** reverse proxy (e.g. Tailscale Serve), passing the exact allowed proxy hostname to `chronoseed mobile --host YOUR-HOSTNAME`; never expose the desktop API publicly. Use the browser's Add to Home Screen option. Browser-side mount supports uncompressed/zlib seeds; the trusted bridge converts other supported codecs using its configured passphrase (install `chronoseed[zstd]` for Zstd). Offline read/query/copy and encrypted backup work after caching the shell; capture is staged on the desktop when connected, offline drafts stay in RAM only. Voice is on-device only where supported. Context sharing is deliberate plaintext disclosure to the selected app.
+**Connect MCP to Claude Desktop or Cursor.** Run `chronoseed mcp-config`, review the generated configuration, and install it in your client's local MCP settings. Supply the passphrase locally in the client's environment, never in shared config. Compatibility has been tested with the official MCP SDK; individual desktop clients are not independently certified.
 
-### Optional encrypted handoff
+**Pair mobile via QR.** Start a trusted relay (see [deployment](docs/DISTRIBUTION.md)), then:
 
-Run `chronoseed-relay --origin https://YOUR-PRIVATE-PWA-HOST` behind a trusted HTTPS proxy (default loopback port 8766). Then `chronoseed pair --relay https://YOUR-RELAY-HOST` uploads the existing encrypted seed and prints a single-use pull JSON for the phone. For reverse handoff: `chronoseed pair --relay https://YOUR-RELAY-HOST --receive`, paste the push JSON into the PWA, then `chronoseed pair --pull` to receive `received.cseed` separately; review before replacing any identity. Never paste capabilities into public chats. Relay state is volatile, single-process, and expires after 15 minutes. No passphrase is sent; the relay can inspect framing but cannot prove encryption or authenticity. Recipient verifies AES-GCM and integrity. No retry guarantee after successful pull or interrupted response. See [distribution checklist](docs/DISTRIBUTION.md).
+```bash
+chronoseed pair --relay https://YOUR-RELAY-HOST
+```
 
-## Performance and release evidence
+Scan the terminal QR on your phone, confirm the encrypted transfer, download the file and mount it with your passphrase. Use `--qr` to force QR output when stderr is redirected; JSON remains on stdout. QR capabilities are private and expire. For a browser-compatible standalone backup: `chronoseed export mobile.cseed --compression zlib`.
 
-See [v1.0.0 verification](docs/RELEASE_100_VERIFICATION.md) and [RC1 measured benchmarks](docs/RELEASE_100_RC1.md). New: quantized ONNX, bounded cache, NLI gate, recoverable live MCP commit, compressed full/compact seeds and `chronoseed` CLI. Install with `pip install -e .`.
+**Private desktop capture.** Run `chronoseed mobile`, open its displayed loopback URL and enter the local bearer token. On a phone use a private HTTPS proxy with an exact host allowlist. The public static site is not a desktop API proxy.
 
-# ChronoSeed
+## Verified benchmarks snapshot
 
-**Portable Dynamic Temporal Neural Memory Protocol** — a local-first research foundation for time-aware AI identity memory.
+| Metric | Measured result |
+| --- | ---: |
+| Warm-cache quantized ONNX rank + mock query | 2.02 ms |
+| Paraphrased Recall@3 | 92.86% (13/14) |
+| Neutral-only false positives | 0% (0/10) |
+| Compact Zstd vs uncompressed full seed | 15.65× smaller |
+| v1.0.0 regression tests | 42/42 passed |
 
-ChronoSeed is not a chat-history RAG system. It ingests validated events, consolidates structured observations into time-bounded semantic anchors, forgets low-salience unreinforced isolated trivia, preserves contradictory historical episodes, and exports a portable AES-256-GCM encrypted seed. The reference adapter answers from active anchors in a mounted seed without accessing the source database. A low-rank embedding-space projection is included; it is not a trained LLM LoRA.
+The measurements are from RC1 and the verified 1.0.0 release, on small fictional datasets. They are **not** full LLM-generation latency, universal NLI accuracy or production throughput. Overall contradiction FPR was 10%, recall 80%; compact export also discards history/projections. See [ONNX](benchmarks/onnx-performance.json), [NLI](benchmarks/nli-calibration.json), and [release verification](docs/RELEASE_100_VERIFICATION.md).
 
-## Start offline
+## Architecture
 
-Python 3.11+; dependencies must be installed once (from a local wheelhouse if fully offline).
+```mermaid
+flowchart TD
+    A[Local ingestion] --> B[Encrypted SQLite and temporal graph]
+    B --> C[Semantic NLI and sleep consolidation]
+    C --> D[Semantic anchors and compression]
+    D --> E[Encrypted .cseed]
+    E --> F[Local MCP]
+    E --> G[OpenAI-compatible adapter]
+    E --> H[Web PWA / WebCrypto]
+    E --> I[Optional ciphertext relay]
+    I --> H
+```
 
-```sh
-python -m venv .venv
-# Linux/macOS: source .venv/bin/activate
-# Windows PowerShell: .venv\Scripts\Activate.ps1
+The optional local semantic stack uses MiniLM embeddings, quantized ONNX and NLI. A deterministic fallback works offline without model weights. A separate PEFT training pathway was tested on Qwen2.5-0.5B; the portable projection is not universally trained LLM LoRA.
+
+## Development and verification
+
+Python 3.11+. Install dependencies once (use a local wheelhouse for air-gapped environments).
+
+```bash
 pip install -r requirements-dev.txt
 python -m pytest -q
 python -m examples.temporal_demo
+python -m examples.benchmark_realistic
 python -m api.main --root .chronoseed --owner local-user --port 8765
 ```
 
-The CLI binds only `127.0.0.1`. It prints a generated bearer token if `CHRONOSEED_API_TOKEN` is not set; keep it private. Set a strong token in the process environment to avoid printing it. Automatic sleep runs every 3600 seconds while the server process runs; `--sleep-interval 0` disables it. The scheduler is not an operating-system daemon. `create_app()` defaults to manual sleep for deterministic library tests. Do not expose this service to the public internet.
+The core API binds loopback, uses bearer authentication and supports ingestion, reinforcement, consolidation, seed import/export, and query. Automatic sleep runs only while the server is running. The CLI commands include init, status, ingest, commit, query, mcp-config, pair, export and mobile. See [architecture](docs/ARCHITECTURE.md) and [seed format](docs/SEED_FORMAT.md) for details.
 
-## Local API
+## Security & scope
 
-Except `/health`, requests require `Authorization: Bearer <local token>`. JSON bodies are limited to 64 KiB. The `.cseed` filename is restricted to the private `seeds/` directory under the configured root. Passphrases are not logged by the application, and validation errors do not echo input. Use a long unique randomly generated passphrase; lost passphrases cannot be recovered.
+- AES-256-GCM protects seed payloads and sensitive database fields. Metadata and equality patterns can remain visible. Use strong unique passphrases and OS full-disk encryption.
+- The hosted PWA caches only static assets. The browser supports uncompressed/zlib seeds, read-only offline inspection and lexical queries. Capture and commit require the trusted desktop; voice requires on-device recognition support. Clipboard/share explicitly disclose selected plaintext.
+- The optional relay stores only opaque framed blobs in RAM, with single-use capabilities and 15-minute TTL. It cannot authenticate ciphertext; the recipient does. Free-tier sleep/restart loses pending transfers. It is not an abuse-resistant public service.
+- Keep the desktop API private. A trusted HTTPS origin, browser and device are required. No forensic erasure, independent security audit, physical mobile-device certification or universal personalization claim.
 
-| Endpoint | JSON body / response |
-|---|---|
-| GET `/health` | Service readiness |
-| POST `/ingest` | `MemoryEvent`; returns conflict notices |
-| POST `/reinforce` | `{"event_id":"event-1"}` |
-| POST `/consolidate` | `{}` or `{"as_of":"2026-12-25T00:00:00Z","config":{"decay_per_day":0.0015,"reinforcement_factor":0.18,"prune_threshold":0.12}}` |
-| POST `/seed/export` | `{"filename":"identity.cseed","passphrase":"<unique passphrase>"}`; optional `overwrite:true` |
-| POST `/seed/load` | Same filename and passphrase; decrypts into process RAM |
-| POST `/seed/unload` | No body |
-| POST `/query` | `{"query":"Which programming language do I prefer?"}` |
-| GET `/status` | Store counts, mounted state and automatic sleep status |
+See [SECURITY.md](SECURITY.md), [release verification](docs/RELEASE_100_VERIFICATION.md), and [distribution guide](docs/DISTRIBUTION.md).
 
-Example event:
+## License
 
-```json
-{"id":"event-1","timestamp":"2024-01-01T00:00:00Z","modality":"preference","content":"I prefer Python","salience_score":0.85,"confidence":0.9,"entities":["Python"],"claim":{"subject":"user","predicate":"programming_language","value":"Python"}}
-```
-
-`embedding` is optional (96 finite floats); a stable signed lexical hash is used when omitted. UTC offsets are normalized. Explicit claims are the reliable interface for arbitrary facts and decisions. The fallback extractor intentionally recognizes only a small set of unambiguous English patterns, such as programming-language preferences, favorite attributes, names and residence. Unsupported free-form notes are discarded at sleep and counted, not hallucinated into identity. The raw embedding is validated and stored temporarily, but the portable centroid is recomputed from structured labels to avoid packing raw chat representations. Case-insensitive consecutive values merge; an optional local NLI model can route bounded atomic statements to existing slots. No general semantic equivalence or arbitrary contradiction detection is claimed.
-
-### Portability and provider adapters
-
-Export from one process, copy the encrypted `.cseed` to a fresh process's seed directory, and load with the same passphrase. The destination database can be empty. The reference `MockAdapter` needs no network. A configured local OpenAI-compatible endpoint can be used with `create_app(adapter=OpenAICompatibleAdapter('http://127.0.0.1:11434/v1', 'your-installed-model'))`. The adapter sends the question and a bounded active-state JSON kernel, not raw transcripts or superseded facts. Use an actual tokenizer callback to enforce model-specific token limits; the default uses conservative UTF-8 bytes and excludes chat framing. Remote HTTPS is disabled unless explicitly enabled in code (`allow_remote=True`), which sends the kernel to that provider and may incur charges. No remote provider is contacted by the reference test suite.
-
-Optional `torch` allows `peft_state_dict` and `attach_projection` on a compatible 96×96 layer with explicit `allow_untrained_projection=True`. The rank-four SVD projection is derived from active anchor centroids and applies a real numerical transformation. It is **not** a model-aligned or trained behavioral LoRA; attaching it to arbitrary transformer layers is invalid. A trained, model-specific adapter and independent behavior evaluation are required for that claim.
-
-## Mathematical engine
-
-`S = clamp(S0 * exp(-lambda * elapsed_days) + alpha * log(1+r), 0, 1)`.
-
-The latest observation resets recency within a same-value episode; `S0` is maximum episode salience. `r` counts repeats plus explicit access reinforcement. Conflicting observations are ordered by event time (then confidence and event ID for exact ties), not arrival time. Prior episodes get a `valid_to` and `superseded` state; newer episodes receive a bounded authority boost. Old low-salience isolated slots are erased from the observation table with a minimal time watermark against stale resurrection. Contradicted history is retained; weak current episodes in such slots may become dormant and are excluded from the active kernel. Queries do not implicitly reinforce memories. A fresh sleep is required after pending events or access reinforcement before export.
-
-## Tests and benchmark
-
-```sh
-python -m pytest -q
-python -m examples.benchmark --events 1000
-```
-
-Tests cover the 2024→2026 lifecycle, encrypted portability, pruning, conflict resolution, out-of-order events and reversions, explicit reinforcement, graph restart persistence, tampering, incorrect passwords, path validation, request bounds, host checking, automatic sleep, local-provider payload, and optional PyTorch projection. The benchmark uses fictional repeated events; it measures local processing and compression, not LLM inference or production throughput. See [architecture](docs/ARCHITECTURE.md), [seed format](docs/SEED_FORMAT.md), [security](SECURITY.md), and the checked-in benchmark report.
-
-## Scope
-
-This is a tested foundational prototype, not a production security certification, a learned universal memory model, or a new standard already adopted by providers. The v0.2 database encrypts event bodies, structured observations and graph snapshots; IDs, timestamps, owner and numerical metadata remain visible. The default adjacent key does not defend against theft of the whole directory. The encrypted seed is portable but remains a sensitive identity artifact; its owner metadata is self-asserted, not a signed identity certificate. Python and the OS cannot promise secure erasure of RAM, swap, filesystem remnants or backups. See SECURITY.md before using real personal information.
-
-## v0.2.0 upgrades
-See [Upgrade guide](docs/UPGRADE_020.md) for encrypted local storage, model configuration, MCP stdio, optional PEFT training, backward compatibility and security boundaries. Run `python -m examples.benchmark_realistic` for the diverse fictional benchmark. The wire schema remains 1.0. Independent production security auditing and broad pretrained-model validation remain incomplete; focused pretrained-model experiments are documented in the benchmark reports.
+[MIT](LICENSE) for project code. Third-party libraries and model weights retain their own licenses. Maintained by Mustafa Elsherif.

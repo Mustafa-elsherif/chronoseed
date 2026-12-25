@@ -11,7 +11,7 @@ Source commit: `901712689c349d87de622d174242680022e35b76`.
 
 ## Distribution status
 
-Version 1.0.0 is in the repository, and CI produced installable distributions. Public PyPI publication remains unperformed: confirm project-name availability/ownership, configure the Trusted Publisher and protect the `pypi` environment before manually approving the publish workflow. No license is assumed or granted by this release.
+Version 1.0.0 is in the repository, and CI produced installable distributions. Public PyPI publication remains unperformed: confirm project-name availability/ownership, configure the Trusted Publisher and protect the `pypi` environment before manually approving the publish workflow. The subsequent UI and distribution polish adds an explicit MIT license for project code; third-party assets retain their terms.
 
 ## Mobile limitations
 
