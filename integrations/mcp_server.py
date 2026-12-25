@@ -81,7 +81,7 @@ class StdioServer:
         if 'id' not in msg:return None
         if method=='initialize':
             requested=params.get('protocolVersion');self.initialized=True;self.ready=False
-            result={'protocolVersion':requested if requested in VERSIONS else VERSIONS[0],'capabilities':{'tools':{'listChanged':False}},'serverInfo':{'name':'chronoseed','version':'1.0.0-rc1'}}
+            result={'protocolVersion':requested if requested in VERSIONS else VERSIONS[0],'capabilities':{'tools':{'listChanged':False}},'serverInfo':{'name':'chronoseed','version':'1.0.0'}}
         elif method=='ping':result={}
         elif not self.ready:return error(-32002,'Server not initialized')
         elif method=='tools/list':result={'tools':[{'name':n,'description':d,'inputSchema':m.model_json_schema()} for n,(m,d) in self.methods.items()]}

@@ -111,7 +111,7 @@ def create_app(root: str | Path = ".chronoseed", owner_id: str = "local-user", *
             stop.set()
             if task: await task
             provider.unload()
-    app = FastAPI(title="ChronoSeed local API", version="1.0.0-rc1", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+    app = FastAPI(title="ChronoSeed local API", version="1.0.0", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     app.state.last_sleep = None; app.state.scheduler_error = None
     app.state.api_token = auth_token; app.state.store = store; app.state.adapter = provider
     app.add_middleware(BodyLimit)
@@ -133,7 +133,7 @@ def create_app(root: str | Path = ".chronoseed", owner_id: str = "local-user", *
     auth = [Depends(authorize)]
 
     @app.get("/health")
-    def health(): return {"status": "ok", "mode": "local-first", "version": "1.0.0-rc1"}
+    def health(): return {"status": "ok", "mode": "local-first", "version": "1.0.0"}
 
     @app.post("/ingest", dependencies=auth)
     def ingest(event: MemoryEvent):

@@ -16,3 +16,6 @@ Raw events, observation payloads and graph snapshots are encrypted with AES-GCM.
 
 ## RC1
 See `docs/RELEASE_100_RC1.md` for limits of the recoverable commit protocol, cache, compression, and passphrase handling. A seed must have one staging root and cooperating writers. An external writer, rollback, or malicious local OS is not covered.
+
+## Mobile and relay
+The mobile bridge binds to loopback and must only be exposed through a trusted private HTTPS proxy. The bearer token and decrypted context live in browser RAM; clipboard/share are explicit plaintext disclosure. Do not mount sensitive seeds in an untrusted PWA origin or with untrusted extensions. The service worker caches only static shell resources, never authenticated API responses. Offline reading supports uncompressed and zlib envelopes; capture/commit needs the trusted desktop. Speech recognition requires an available on-device language pack. Relay stores ciphertext and capability hashes in RAM, validates framing only, and cannot prove ciphertext authenticity; the recipient authenticates the seed. It is bounded and time-limited, not an anonymous abuse-resistant public service. No forensic erasure, transport delivery guarantee or third-party security audit is claimed.

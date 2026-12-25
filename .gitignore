@@ -12,3 +12,6 @@ artifacts/
 *.sqlite.salt
 local-models/
 private-adapters/
+
+build/
+dist/

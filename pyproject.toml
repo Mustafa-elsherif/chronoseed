@@ -3,15 +3,26 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "chronoseed"
-version = "1.0.0rc1"
+version = "1.0.0"
 description = "Local-first portable temporal memory research protocol"
 requires-python = ">=3.11"
+readme = "README.md"
+authors = [{name = "Mustafa Elsherif"}]
 dynamic = ["dependencies"]
+[project.urls]
+Repository = "https://github.com/Mustafa-elsherif/chronoseed"
+[project.optional-dependencies]
+zstd = ["zstandard>=0.23,<1"]
+mcp = ["mcp>=1.10,<2"]
+models = ["sentence-transformers>=4,<6", "transformers>=4.48,<5", "onnxruntime>=1.20,<2"]
 [project.scripts]
 chronoseed = "cli.chronoseed_cli:main"
+chronoseed-relay = "sync.relay_server:main"
 [tool.setuptools.dynamic]
 dependencies = {file = ["requirements.txt"]}
 [tool.setuptools.packages.find]
-include = ["core*", "api*", "integrations*", "scripts*", "cli*"]
+include = ["core*", "api*", "integrations*", "scripts*", "cli*", "sync*", "mobile*"]
+[tool.setuptools.package-data]
+mobile = ["pwa/*.html", "pwa/*.css", "pwa/*.js", "pwa/*.json", "pwa/*.svg", "pwa/*.png"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -14,9 +14,19 @@ def main(argv=None):
     sub.add_parser('status');sub.add_parser('commit');sub.add_parser('mcp-config')
     ing=sub.add_parser('ingest');ing.add_argument('content');ing.add_argument('--modality',choices=['text','note','preference','decision','fact'],default='note');ing.add_argument('--salience',type=float,default=.5)
     q=sub.add_parser('query');q.add_argument('question');q.add_argument('--max-tokens',type=int,default=768)
+    pair=sub.add_parser('pair');pair.add_argument('--relay');pair.add_argument('--receive',action='store_true');pair.add_argument('--pull',action='store_true')
+    mob=sub.add_parser('mobile');mob.add_argument('--port',type=int,default=8767);mob.add_argument('--host',action='append',default=[])
     a=p.parse_args(argv);root=a.root.expanduser().resolve();seed=root/'identity.cseed';pending=root/'staging'
     try:
-        if a.command=='mcp-config':
+        if a.command=='pair':
+            from sync.client import pair
+            if a.pull and a.receive:raise ValueError('Choose receive or pull')
+            if not a.pull and not a.relay:raise ValueError('--relay required')
+            result=pair(root,a.relay,a.receive,a.pull)
+        elif a.command=='mobile':
+            from mobile.bridge import serve
+            serve(root,password(),a.port,tuple(a.host));return 0
+        elif a.command=='mcp-config':
             # No secret is printed: configure the environment in the client separately.
             result={'mcpServers':{'chronoseed':{'command':sys.executable,'args':['-m','integrations.mcp_server','--seed',str(seed),'--root',str(pending),'--live-commit'],'env':{'CHRONOSEED_SEED_PASSPHRASE':'REPLACE_WITH_YOUR_LOCAL_PASSPHRASE'}}}}
         else:

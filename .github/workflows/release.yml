@@ -1,0 +1,69 @@
+name: Launch packaging and mobile verification
+on:
+  push:
+    paths:
+      - 'mobile/**'
+      - 'sync/**'
+      - 'cli/**'
+      - 'pyproject.toml'
+      - 'tests/test_v100_launch.py'
+      - 'examples/pwa*'
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to PyPI after approval and Trusted Publisher setup
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install -r requirements-dev.txt build twine playwright zstandard
+      - run: python -m pytest -q
+      - run: python -m examples.pwa_fixture
+      - run: node examples/pwa_crypto_smoke.mjs artifacts/pwa/none.cseed artifacts/pwa/zlib.cseed
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m examples.pwa_browser_smoke
+      - run: python -m build && python -m twine check dist/*
+      - run: |
+          python -m venv --system-site-packages /tmp/chrono-wheel
+          /tmp/chrono-wheel/bin/pip install --no-deps dist/*.whl
+          cd /tmp
+          /tmp/chrono-wheel/bin/chronoseed --help
+          /tmp/chrono-wheel/bin/chronoseed-relay --help
+          /tmp/chrono-wheel/bin/python -c 'from pathlib import Path; import mobile; assert (Path(mobile.__file__).parent / "pwa/manifest.json").is_file()'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: distributions
+          path: dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mobile-browser-evidence
+          path: artifacts/pwa/mobile.png
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: distributions
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
