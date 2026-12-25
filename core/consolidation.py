@@ -21,7 +21,7 @@ def decay(s0: float, elapsed_days: float, reinforcement: int, config: SleepConfi
     return min(1.0, max(0.0, s0 * math.exp(-config.decay_per_day * max(0, elapsed_days)) + config.reinforcement_factor * math.log1p(reinforcement)))
 
 
-def run_sleep_cycle(store: MemoryStore, as_of: datetime | None = None, config: SleepConfig | None = None) -> dict:
+def run_sleep_cycle(store: MemoryStore, as_of: datetime | None = None, config: SleepConfig | None = None, *, wipe_raw_after_consolidation: bool = True) -> dict:
     config = config or SleepConfig()
     when = as_of or utc_now()
     now = stamp(when)
@@ -32,7 +32,7 @@ def run_sleep_cycle(store: MemoryStore, as_of: datetime | None = None, config: S
         previous = c.execute("SELECT value FROM meta WHERE key='as_of'").fetchone()
         if previous and now < previous[0]:
             raise ValueError("Sleep time cannot move backward")
-        rows = c.execute("SELECT * FROM observations WHERE ts<=? ORDER BY slot,ts,confidence,id", (now,)).fetchall()
+        rows = [store.decode_observation(r) for r in c.execute("SELECT * FROM observations WHERE ts<=? ORDER BY slot,ts,confidence,id", (now,)).fetchall()]
         for slot, observations in groupby(rows, key=lambda r: r["slot"]):
             episodes = [list(group) for _, group in groupby(observations, key=lambda r: r["value"].casefold())]
             for index, episode in enumerate(episodes):
@@ -72,8 +72,8 @@ def run_sleep_cycle(store: MemoryStore, as_of: datetime | None = None, config: S
         # Non-structured events have no safe semantic extraction. They expire at
         # consolidation, even if salient; report this explicitly rather than invent facts.
         unstructured = c.execute("SELECT COUNT(*) FROM raw r WHERE r.ts<=? AND NOT EXISTS(SELECT 1 FROM observations o WHERE o.id=r.id)", (now,)).fetchone()[0]
-        raw_deleted = c.execute("DELETE FROM raw WHERE ts<=?", (now,)).rowcount
-        c.execute("INSERT OR REPLACE INTO meta VALUES('graph',?)", (canonical(graph_json(graph)).decode(),))
+        raw_deleted = c.execute("DELETE FROM raw WHERE ts<=?", (now,)).rowcount if wipe_raw_after_consolidation else 0
+        c.execute("INSERT OR REPLACE INTO meta VALUES('graph',?)", (store.cipher.seal(canonical(graph_json(graph)).decode(),"graph"),))
         c.execute("INSERT OR REPLACE INTO meta VALUES('as_of',?)", (now,))
         c.execute("DELETE FROM meta WHERE key='dirty'")
     return dict(as_of=now, active=active, superseded=superseded, merged=merged, pruned=pruned,

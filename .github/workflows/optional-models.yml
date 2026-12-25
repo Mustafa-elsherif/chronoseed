@@ -1,0 +1,37 @@
+name: Optional learned model and MCP integration
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mcp-sdk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-mcp.txt
+      - run: python -m examples.mcp_sdk_smoke
+  semantic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements.txt 'sentence-transformers>=4,<6' 'transformers>=4.48,<5' sentencepiece
+      - name: Obtain public model weights in the isolated CI runner
+        run: |
+          python - <<'PY'
+          from huggingface_hub import snapshot_download
+          snapshot_download('sentence-transformers/all-MiniLM-L6-v2',local_dir='local-models/embedding',allow_patterns=['*.json','*.safetensors','*.txt','*.model','1_Pooling/*'])
+          snapshot_download('cross-encoder/nli-deberta-v3-small',local_dir='local-models/nli',allow_patterns=['*.json','*.safetensors','*.txt','*.model','*.bin','spm.model'])
+          PY
+      - run: python -m examples.semantic_model_smoke --embedding local-models/embedding --nli local-models/nli

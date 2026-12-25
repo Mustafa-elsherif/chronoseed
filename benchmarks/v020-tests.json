@@ -1,0 +1,11 @@
+{
+  "python": "3.13.5",
+  "total_passed": 28,
+  "original_tests_passed": 18,
+  "new_tests_passed": 10,
+  "pytest_seconds": 13.31,
+  "actual_legacy_seed_import": "passed",
+  "local_pretrained_model_test": "not run: missing weights and optional packages",
+  "local_peft_training": "not run: missing weights and optional packages",
+  "official_mcp_sdk": "not run: SDK unavailable; built-in stdio subprocess tested"
+}

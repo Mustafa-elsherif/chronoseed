@@ -8,3 +8,7 @@ __pycache__/
 *.cseed
 .env
 artifacts/
+*.sqlite.key
+*.sqlite.salt
+local-models/
+private-adapters/

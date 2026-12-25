@@ -1,0 +1,89 @@
+{
+  "events": 40,
+  "explicit_claim_events": 29,
+  "raw_event_json_bytes": 34055,
+  "encrypted_seed_bytes": 33372,
+  "compression_ratio": 1.0204662591393983,
+  "content_utf8_bytes": 1683,
+  "paraphrase_recall_at_3_pct": 7.142857142857143,
+  "paraphrase_queries": 14,
+  "paraphrase_hits": 1,
+  "contradictions": 14,
+  "contradictions_correct": 14,
+  "contradiction_resolution_accuracy_pct": 100.0,
+  "recall_at_3_pct": 100.0,
+  "recall_queries": 14,
+  "recall_hits": 14,
+  "ingest_ms": 246.79074399955425,
+  "consolidation_ms": 13.921269000093162,
+  "export_ms": 113.82453900023393,
+  "load_ms": 115.52900399965438,
+  "mean_rank_and_query_ms": 1.740146999964054,
+  "max_rank_and_query_ms": 2.614052000353695,
+  "lifecycle_ms": 243.27481199998147,
+  "active": 21,
+  "superseded": 14,
+  "pruned": 1,
+  "embedding": "feature-hash-96",
+  "nli": null,
+  "python": "3.13.5",
+  "rank_details": [
+    {
+      "slot": "programming_language",
+      "hit": true
+    },
+    {
+      "slot": "workplace",
+      "hit": true
+    },
+    {
+      "slot": "exercise",
+      "hit": true
+    },
+    {
+      "slot": "residence",
+      "hit": true
+    },
+    {
+      "slot": "reading_genre",
+      "hit": true
+    },
+    {
+      "slot": "editor",
+      "hit": true
+    },
+    {
+      "slot": "travel_destination",
+      "hit": true
+    },
+    {
+      "slot": "drink",
+      "hit": true
+    },
+    {
+      "slot": "meeting_time",
+      "hit": true
+    },
+    {
+      "slot": "database",
+      "hit": true
+    },
+    {
+      "slot": "transport",
+      "hit": true
+    },
+    {
+      "slot": "work_schedule",
+      "hit": true
+    },
+    {
+      "slot": "project",
+      "hit": true
+    },
+    {
+      "slot": "book_format",
+      "hit": true
+    }
+  ],
+  "scope": "Hand-authored fictional non-repetitive events; annotated claims plus narrow parser. Not a learned NLI benchmark, not real user data, not LLM inference."
+}

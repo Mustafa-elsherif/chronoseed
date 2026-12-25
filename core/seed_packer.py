@@ -17,6 +17,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 from .ingestion import DIM, Claim, MemoryStore, canonical, digest, parse_stamp, stamp, utc_now
+from .storage_crypto import derive_key
 
 MAGIC = b"CSEED\x00\x01"
 ITERATIONS = 600_000
@@ -144,9 +145,8 @@ def projection(anchors: list[Anchor]) -> MicroState:
 
 
 def _key(passphrase: str, salt: bytes) -> bytes:
-    if not 12 <= len(passphrase) <= 1024:
-        raise SeedError("Passphrase must contain 12–1024 characters")
-    return PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=ITERATIONS).derive(passphrase.encode("utf-8"))
+    try: return derive_key(passphrase, salt)
+    except ValueError as exc: raise SeedError(str(exc)) from exc
 
 
 def _unsigned(payload: dict[str, Any]) -> dict[str, Any]:

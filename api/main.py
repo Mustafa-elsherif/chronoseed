@@ -26,6 +26,7 @@ class SleepRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     as_of: datetime | None = None
     config: SleepConfig = Field(default_factory=SleepConfig)
+    wipe_raw_after_consolidation: bool = True
 
 
 class SeedRequest(BaseModel):
@@ -75,7 +76,7 @@ class BodyLimit:
         return await self.app(scope, replay, send)
 
 
-def create_app(root: str | Path = ".chronoseed", owner_id: str = "local-user", *, token: str | None = None, adapter: LLMProviderAdapter | None = None, sleep_interval: float = 0) -> FastAPI:
+def create_app(root: str | Path = ".chronoseed", owner_id: str = "local-user", *, token: str | None = None, adapter: LLMProviderAdapter | None = None, sleep_interval: float = 0, storage_passphrase: str | None = None) -> FastAPI:
     root = Path(root).expanduser().resolve()
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
     seeds = root / "seeds"
@@ -83,7 +84,7 @@ def create_app(root: str | Path = ".chronoseed", owner_id: str = "local-user", *
     if seeds.is_symlink(): raise ValueError("Seed directory cannot be a symlink")
     auth_token = token or os.getenv("CHRONOSEED_API_TOKEN") or secrets.token_urlsafe(32)
     if len(auth_token) < 24: raise ValueError("API token must be at least 24 characters")
-    store = MemoryStore(root / "memory.sqlite", owner_id)
+    store = MemoryStore(root / "memory.sqlite", owner_id, passphrase=storage_passphrase)
     packer = SeedPacker(store); provider = adapter or MockAdapter(); lock = threading.RLock()
     if not 0 <= sleep_interval <= 86400:
         raise ValueError("Sleep interval must be 0–86400 seconds")
@@ -108,7 +109,7 @@ def create_app(root: str | Path = ".chronoseed", owner_id: str = "local-user", *
             stop.set()
             if task: await task
             provider.unload()
-    app = FastAPI(title="ChronoSeed local API", version="0.1.0", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+    app = FastAPI(title="ChronoSeed local API", version="0.2.0", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     app.state.last_sleep = None; app.state.scheduler_error = None
     app.state.api_token = auth_token; app.state.store = store; app.state.adapter = provider
     app.add_middleware(BodyLimit)
@@ -130,7 +131,7 @@ def create_app(root: str | Path = ".chronoseed", owner_id: str = "local-user", *
     auth = [Depends(authorize)]
 
     @app.get("/health")
-    def health(): return {"status": "ok", "mode": "local-first", "version": "0.1.0"}
+    def health(): return {"status": "ok", "mode": "local-first", "version": "0.2.0"}
 
     @app.post("/ingest", dependencies=auth)
     def ingest(event: MemoryEvent):
@@ -142,7 +143,7 @@ def create_app(root: str | Path = ".chronoseed", owner_id: str = "local-user", *
 
     @app.post("/consolidate", dependencies=auth)
     def consolidate(r: SleepRequest):
-        try: return run_sleep_cycle(store, r.as_of, r.config)
+        try: return run_sleep_cycle(store, r.as_of, r.config, wipe_raw_after_consolidation=r.wipe_raw_after_consolidation)
         except ValueError as exc: raise HTTPException(422, str(exc)) from exc
 
     @app.post("/seed/export", dependencies=auth)
@@ -174,7 +175,7 @@ def create_app(root: str | Path = ".chronoseed", owner_id: str = "local-user", *
 
     @app.get("/status", dependencies=auth)
     def status():
-        with lock: return {"store": store.counts(), "mounted": provider.seed is not None, "provider": type(provider).__name__, "sleep_interval_seconds": sleep_interval, "last_automatic_sleep": app.state.last_sleep, "scheduler_error": app.state.scheduler_error}
+        with lock: return {"store": store.counts(), "mounted": provider.seed is not None, "provider": type(provider).__name__, "sleep_interval_seconds": sleep_interval, "last_automatic_sleep": app.state.last_sleep, "scheduler_error": app.state.scheduler_error, "storage_encrypted": True, "embedding_provider":store.embedding_provider.name,"nli_provider":store.nli_provider.name if store.nli_provider else None}
 
     return app
 
