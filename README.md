@@ -23,11 +23,11 @@ Choose a private passphrase (12+ characters). Open `http://127.0.0.1:8767` and e
 
 ### Optional encrypted handoff
 
-Run `chronoseed-relay --origin https://YOUR-PRIVATE-PWA-HOST` behind a trusted HTTPS proxy (default loopback port 8766). Then `chronoseed pair --relay https://YOUR-RELAY-HOST` uploads the existing encrypted seed and prints a single-use pull JSON for the phone. For reverse handoff: `chronoseed pair --relay https://YOUR-RELAY-HOST --receive`, paste the push JSON into the PWA, then `chronoseed pair --pull` to receive `received.cseed` separately; review before replacing any identity. Never paste capabilities into public chats. Relay state is volatile, single-process, and expires after 15 minutes. No passphrase is sent; the relay can inspect framing but cannot prove encryption or authenticity. Recipient verifies AES-GCM and integrity. No retry guarantee after successful pull or interrupted response. See [launch checklist](docs/launch/RELEASE_CHECKLIST.md).
+Run `chronoseed-relay --origin https://YOUR-PRIVATE-PWA-HOST` behind a trusted HTTPS proxy (default loopback port 8766). Then `chronoseed pair --relay https://YOUR-RELAY-HOST` uploads the existing encrypted seed and prints a single-use pull JSON for the phone. For reverse handoff: `chronoseed pair --relay https://YOUR-RELAY-HOST --receive`, paste the push JSON into the PWA, then `chronoseed pair --pull` to receive `received.cseed` separately; review before replacing any identity. Never paste capabilities into public chats. Relay state is volatile, single-process, and expires after 15 minutes. No passphrase is sent; the relay can inspect framing but cannot prove encryption or authenticity. Recipient verifies AES-GCM and integrity. No retry guarantee after successful pull or interrupted response. See [distribution checklist](docs/DISTRIBUTION.md).
 
-# Release 1.0.0-rc1
+## Performance and release evidence
 
-See [RC1 release notes](docs/RELEASE_100_RC1.md). New: quantized ONNX, bounded cache, NLI gate, recoverable live MCP commit, compressed full/compact seeds and `chronoseed` CLI. Install with `pip install -e .`.
+See [v1.0.0 verification](docs/RELEASE_100_VERIFICATION.md) and [RC1 measured benchmarks](docs/RELEASE_100_RC1.md). New: quantized ONNX, bounded cache, NLI gate, recoverable live MCP commit, compressed full/compact seeds and `chronoseed` CLI. Install with `pip install -e .`.
 
 # ChronoSeed
 
@@ -101,4 +101,4 @@ Tests cover the 2024→2026 lifecycle, encrypted portability, pruning, conflict 
 This is a tested foundational prototype, not a production security certification, a learned universal memory model, or a new standard already adopted by providers. The v0.2 database encrypts event bodies, structured observations and graph snapshots; IDs, timestamps, owner and numerical metadata remain visible. The default adjacent key does not defend against theft of the whole directory. The encrypted seed is portable but remains a sensitive identity artifact; its owner metadata is self-asserted, not a signed identity certificate. Python and the OS cannot promise secure erasure of RAM, swap, filesystem remnants or backups. See SECURITY.md before using real personal information.
 
 ## v0.2.0 upgrades
-See [Upgrade guide](docs/UPGRADE_020.md) for encrypted local storage, model configuration, MCP stdio, optional PEFT training, backward compatibility and security boundaries. Run `python -m examples.benchmark_realistic` for the diverse fictional benchmark. The wire schema remains 1.0. Production security auditing and pretrained-model validation are not completed.
+See [Upgrade guide](docs/UPGRADE_020.md) for encrypted local storage, model configuration, MCP stdio, optional PEFT training, backward compatibility and security boundaries. Run `python -m examples.benchmark_realistic` for the diverse fictional benchmark. The wire schema remains 1.0. Independent production security auditing and broad pretrained-model validation remain incomplete; focused pretrained-model experiments are documented in the benchmark reports.

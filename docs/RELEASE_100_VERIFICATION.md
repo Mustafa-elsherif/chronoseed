@@ -1,4 +1,4 @@
-# ChronoSeed 1.0.0 — launch verification
+# ChronoSeed 1.0.0 — release verification
 
 Source commit: `901712689c349d87de622d174242680022e35b76`.
 
@@ -11,12 +11,12 @@ Source commit: `901712689c349d87de622d174242680022e35b76`.
 
 ## Distribution status
 
-Version 1.0.0 is in the repository, and CI produced installable distributions. Public PyPI publication remains unperformed: confirm project-name availability/ownership, configure the Trusted Publisher and protect the `pypi` environment before manually approving the publish workflow. No public announcement has been posted. No license is assumed or granted by this release.
+Version 1.0.0 is in the repository, and CI produced installable distributions. Public PyPI publication remains unperformed: confirm project-name availability/ownership, configure the Trusted Publisher and protect the `pypi` environment before manually approving the publish workflow. No license is assumed or granted by this release.
 
 ## Mobile limitations
 
 Chromium mobile emulation is not a physical iOS/Android device test. Browser-only mount and query support uncompressed and zlib seed envelopes; LZMA/Zstd require trusted desktop conversion. Standalone query uses lexical ranking; the desktop bridge uses configured local semantic models. Offline capture drafts are volatile and ingestion/commit require the trusted desktop. Voice is supported only where on-device recognition and an installed language pack are available. Copy/share deliberately disclose plaintext to the selected application. Private HTTPS is required for phone access and PWA secure-context features. Neither an independently audited production security claim nor a public relay deployment is made.
 
-## RC1 launch metrics
+## RC1 measured performance
 
-Use the earlier [verified RC1 benchmark](../RELEASE_100_RC1.md) with the original qualifications: 2.02 ms warm-cache ranking plus mock response, 13/14 Recall@3, 0/10 neutral false positives (overall contradiction FPR 10%, recall 80%), 15.65x compact Zstd vs uncompressed full artifact (also omits history/projections), 37/37 RC1 local tests. These are not production-scale or full LLM-generation results.
+Use the earlier [verified RC1 benchmark](RELEASE_100_RC1.md) with the original qualifications: 2.02 ms warm-cache ranking plus mock response, 13/14 Recall@3, 0/10 neutral false positives (overall contradiction FPR 10%, recall 80%), 15.65x compact Zstd vs uncompressed full artifact (also omits history/projections), 37/37 RC1 local tests. These are not production-scale or full LLM-generation results.
