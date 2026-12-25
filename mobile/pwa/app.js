@@ -2,7 +2,8 @@ import {openSeed,kernel,framed,MAX} from './crypto.js';
 const $=id=>document.getElementById(id),set=(id,s)=>{$(id).textContent=s};let seed=null,blob=null,token=null,context='',demoMode=false,page=0,busy=false,speech=null;
 const publicSite=location.hostname.endsWith('.github.io');
 if(publicSite){$('desktop-details').hidden=true;}
-if(location.hash.startsWith('#pair=')){const fragment=location.hash.slice(6);history.replaceState(null,'',location.pathname+location.search);try{const fields=fragment.split('~');$('pair').value=fields.length===4?JSON.stringify({relay:decodeURIComponent(fields[0]),action:fields[1],token:fields[2],expires_in:Number(fields[3])}):decodeURIComponent(fragment);location.hash='handoff'}catch{set('message','Invalid pairing link')}}
+function consumePair(){if(location.hash.startsWith('#pair=')){const fragment=location.hash.slice(6);history.replaceState(null,'',location.pathname+location.search);try{const fields=fragment.split('~');$('pair').value=fields.length===4?JSON.stringify({relay:decodeURIComponent(fields[0]),action:fields[1],token:fields[2],expires_in:Number(fields[3])}):decodeURIComponent(fragment);location.hash='handoff'}catch{set('message','Invalid pairing link')}}}
+consumePair();window.addEventListener('hashchange',consumePair);
 
 function clear(){if(speech){speech.abort();speech=null}seed=null;blob=null;token=null;context='';demoMode=false;page=0;for(const id of ['secret','token','capture','pair','file','question'])$(id).value='';set('state','No identity mounted');set('answer','Locked');set('kernel','');renderMemory();}
 function download(b){const url=URL.createObjectURL(new Blob([b],{type:'application/octet-stream'}));const a=document.createElement('a');a.href=url;a.download='identity.cseed';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)}
