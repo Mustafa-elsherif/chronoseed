@@ -1,0 +1,57 @@
+name: Hosted PWA and encrypted relay smoke
+on:
+  push:
+    paths:
+      - '.github/workflows/hosted-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  external:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Verify public UI and actual ciphertext transfer
+        run: |
+          python - <<'PY'
+          import json,time,urllib.request
+          from tempfile import TemporaryDirectory
+          from pathlib import Path
+          from core.ingestion import MemoryStore,MemoryEvent,utc_now
+          from core.consolidation import run_sleep_cycle
+          from core.seed_packer import build_seed,encrypt_seed,decrypt_seed
+          from sync.client import call
+          ui='https://chronoseed-app.onrender.com'
+          relay='https://chronoseed-relay.onrender.com'
+          def get(url):
+              with urllib.request.urlopen(url,timeout=60) as r:return r.read()
+          for i in range(8):
+              try:
+                  assert b'Try live demo' in get(ui+'/')
+                  assert b'standalone' in get(ui+'/manifest.json')
+                  assert b'consumePair' in get(ui+'/app.js')
+                  assert b'github.io' in get(ui+'/app.js') and b'.onrender.com' in get(ui+'/app.js')
+                  assert json.loads(get(relay+'/health'))['status']=='ok'
+                  req=urllib.request.Request(relay+'/sync/push',method='OPTIONS',headers={'Origin':ui,'Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'authorization,content-type'})
+                  with urllib.request.urlopen(req,timeout=30) as r:assert r.headers['access-control-allow-origin']==ui
+                  break
+              except Exception:
+                  if i==7:raise
+                  time.sleep(10)
+          with TemporaryDirectory() as tmp:
+              password='fictional-ci-smoke-only'
+              s=MemoryStore(Path(tmp)/'smoke.sqlite',passphrase=password)
+              s.ingest(MemoryEvent(timestamp=utc_now(),modality='preference',content='I prefer Rust',salience_score=.99))
+              run_sleep_cycle(s)
+              blob=encrypt_seed(build_seed(s),password,compression='zlib')
+              p=json.loads(call(relay,'/sync/pair',data=b''))
+              call(relay,'/sync/push',p['push_token'],blob)
+              received=call(relay,'/sync/pull',p['pull_token'])
+              assert received==blob and any(a.value=='Rust' for a in decrypt_seed(received,password).anchors)
+          print('HOSTED_PWA_AND_RELAY_OK')
+          PY
