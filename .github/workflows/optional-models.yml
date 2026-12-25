@@ -1,6 +1,9 @@
 name: Optional learned model and MCP integration
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/optional-models.yml'
 permissions:
   contents: read
 jobs:
@@ -35,3 +38,40 @@ jobs:
           snapshot_download('cross-encoder/nli-deberta-v3-small',local_dir='local-models/nli',allow_patterns=['*.json','*.safetensors','*.txt','*.model','*.bin','spm.model'])
           PY
       - run: python -m examples.semantic_model_smoke --embedding local-models/embedding --nli local-models/nli
+  lora-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements.txt 'transformers>=4.48,<5' 'peft>=0.15,<1'
+      - name: Exercise actual PEFT training on fictional seed
+        run: |
+          python - <<'PY'
+          from huggingface_hub import snapshot_download
+          from tempfile import TemporaryDirectory
+          from pathlib import Path
+          from datetime import datetime,timezone
+          from core.ingestion import MemoryStore,MemoryEvent
+          from core.consolidation import run_sleep_cycle
+          from core.seed_packer import SeedPacker
+          from scripts.train_local_lora import train
+          import json
+          snapshot_download('Qwen/Qwen2.5-0.5B-Instruct',local_dir='local-models/qwen',allow_patterns=['*.json','*.safetensors','*.txt','*.model','*.tiktoken'])
+          with TemporaryDirectory() as root:
+              p=Path(root)
+              store=MemoryStore(p/'memory.sqlite')
+              store.ingest(MemoryEvent(timestamp='2025-12-01T00:00:00Z',modality='preference',content='I prefer Rust',salience_score=.99))
+              run_sleep_cycle(store,datetime(2026,1,1,tzinfo=timezone.utc))
+              secret='fictional-ci-only-passphrase'
+              SeedPacker(store).export_seed(p/'demo.cseed',secret)
+              r=train(Path('local-models/qwen'),p/'demo.cseed',p/'adapter',secret,steps=2)
+              assert (p/'adapter'/'adapter_model.safetensors').exists()
+              print('LORA_SMOKE_JSON='+json.dumps(r))
+          PY
