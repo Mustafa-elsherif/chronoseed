@@ -11,7 +11,7 @@ Source commit: `901712689c349d87de622d174242680022e35b76`.
 
 ## Distribution status
 
-Version 1.0.0 is in the repository, and CI produced installable distributions. Public PyPI publication remains unperformed: confirm project-name availability/ownership, configure the Trusted Publisher and protect the `pypi` environment before manually approving the publish workflow. The subsequent UI and distribution polish adds an explicit MIT license for project code; third-party assets retain their terms.
+Version 1.0.0 is in the repository, and CI produced installable distributions. ChronoSeed 1.0.0 was published to [PyPI](https://pypi.org/project/chronoseed/) on 25 December 2026 by the [release workflow](https://github.com/Mustafa-elsherif/chronoseed/actions/runs/51842919213), through a trusted publisher and after the full test run. The subsequent UI and distribution polish adds an explicit MIT license for project code; third-party assets retain their terms.
 
 ## Mobile limitations
 
