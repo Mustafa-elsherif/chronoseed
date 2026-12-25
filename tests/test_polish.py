@@ -1,6 +1,6 @@
 import io,json
 from pathlib import Path
-from urllib.parse import urlsplit,parse_qs
+from urllib.parse import urlsplit,unquote
 from fastapi.testclient import TestClient
 from core.seed_packer import import_seed,encrypt_seed,decrypt_seed
 from sync.client import browser_bytes,print_pair_qr,pair_link
@@ -23,7 +23,8 @@ def test_mobile_codec_and_export(tmp_path,monkeypatch,capsys):
 def test_qr_fragment():
     payload={'relay':'https://relay.example','action':'pull','token':'x'*43,'expires_in':900}
     link=pair_link(payload);u=urlsplit(link)
-    assert not u.query and json.loads(parse_qs(u.fragment)['pair'][0])==payload
+    parts=u.fragment.removeprefix('pair=').split('~')
+    assert not u.query and [unquote(parts[0]),parts[1],parts[2],int(parts[3])]==list(payload.values())
     stream=io.StringIO();print_pair_qr(payload,stream)
     assert len(stream.getvalue().splitlines())>20 and PASS not in stream.getvalue()
 

@@ -33,7 +33,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 page.locator('#lock').click();expect(page.locator('#kernel')).to_have_text('');expect(page.locator('#history-count')).to_have_text('—')
                 page.locator('#file').set_input_files('artifacts/pwa/lzma.cseed');page.locator('#secret').fill('fictional-launch-passphrase');page.locator('#mount').click();expect(page.locator('#message')).to_contain_text('--compression zlib',timeout=15000)
                 payload={'relay':'https://relay.example','action':'pull','token':'x'*43,'expires_in':900}
-                page.goto(base+'#pair='+quote(json.dumps(payload)));page.reload();expect(page.locator('#pair')).not_to_have_value('');assert 'x'*43 not in page.url
+                page.goto(base+'#pair='+payload['relay']+'~pull~'+payload['token']+'~900');page.reload();expect(page.locator('#pair')).not_to_have_value('');assert json.loads(page.locator('#pair').input_value())==payload and 'x'*43 not in page.url
                 assert not errors,errors;assert not external,external;ctx.close()
             b.close()
         print('PWA_POLISH_OK desktop/tablet/mobile, offline demo, graph, keyboard, codec and QR fragment')

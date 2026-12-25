@@ -9,3 +9,13 @@
 - Voice requires browser-local speech recognition and an installed language pack. No automatic cloud speech. No persistent plaintext drafts. Ingest/commit uses the trusted desktop bridge. Copy/share intentionally discloses selected plaintext.
 - Relay is optional and single-process, RAM-only with expiring capabilities and bounded storage. It validates framing, not encryption authenticity. Deploy privately behind HTTPS with rate limits. Transfer is one-time and does not guarantee delivery if the response is interrupted. Validate the downloaded file before replacing an identity. No background synchronization or merge guarantee.
 - Physical iOS/Android device testing and independent security auditing remain required before production certification.
+
+## Static PWA on GitHub Pages
+1. Open https://github.com/Mustafa-elsherif/chronoseed/settings/pages and choose GitHub Actions under Build and deployment → Source.
+2. Open https://github.com/Mustafa-elsherif/chronoseed/actions/workflows/pages.yml and run the workflow on main, or push a commit. Verify https://mustafa-elsherif.github.io/chronoseed/ before sharing. All shell assets and the service-worker scope are relative.
+
+## Optional Render relay
+1. Open https://dashboard.render.com/blueprints and choose New Blueprint. Connect the ChronoSeed repository and main branch.
+2. Review render.yaml, keep the free plan, and deploy. The blueprint serves only the relay Docker container, not the private desktop bridge. Health check: /health; PORT is supplied by Render. CHRONOSEED_RELAY_ORIGINS is an exact comma-separated list of origins, default blueprint value https://mustafa-elsherif.github.io (no project path). Never use *. Configure upstream abuse controls if exposing publicly. Check the service health before pairing.
+
+The QR contains a one-time capability in a URL fragment (never the passphrase); do not publish screenshots of real pairing sessions. Scan it only on a trusted phone. The public PWA asks for explicit transfer approval; the recipient must mount and authenticate the downloaded encrypted file. The free relay can sleep, lose transfers on restart, and has no production availability guarantee.
