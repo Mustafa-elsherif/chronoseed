@@ -1,77 +1,80 @@
-# Release 1.0.0-rc1
-
-See [RC1 release notes](docs/RELEASE_100_RC1.md). New: quantized ONNX, bounded cache, NLI gate, recoverable live MCP commit, compressed full/compact seeds and `chronoseed` CLI. Install with `pip install -e .`.
-
 # ChronoSeed
 
-**Portable Dynamic Temporal Neural Memory Protocol** — a local-first research foundation for time-aware AI identity memory.
+**A memory for AI assistants that knows when things were true, fits in one encrypted file, and moves with you from one model to another.**
 
-ChronoSeed is not a chat-history RAG system. It ingests validated events, consolidates structured observations into time-bounded semantic anchors, forgets low-salience unreinforced isolated trivia, preserves contradictory historical episodes, and exports a portable AES-256-GCM encrypted seed. The reference adapter answers from active anchors in a mounted seed without accessing the source database. A low-rank embedding-space projection is included; it is not a trained LLM LoRA.
+[Architecture](docs/ARCHITECTURE.md) · [The file format](docs/SEED_FORMAT.md) · [Security](SECURITY.md) · [Release notes](docs/RELEASE_100_RC1.md)
 
-## Start offline
+In 2024 you said that you write Python. In 2026 you said Rust. Most assistants either forget one or mix them up. ChronoSeed keeps both with their dates, answers with the one that holds now, and can still say what came before.
 
-Python 3.11+; dependencies must be installed once (from a local wheelhouse if fully offline).
-
-```sh
-python -m venv .venv
-# Linux/macOS: source .venv/bin/activate
-# Windows PowerShell: .venv\Scripts\Activate.ps1
-pip install -r requirements-dev.txt
-python -m pytest -q
-python -m examples.temporal_demo
-python -m api.main --root .chronoseed --owner local-user --port 8765
+```mermaid
+flowchart LR
+    A[What you say] --> B[Events with dates]
+    B -->|consolidation| C[Facts, each with the time it held]
+    C -->|export| D[(One encrypted file)]
+    D -->|load| E[Any other computer or model]
+    B -.->|unimportant and never repeated| F[Forgotten]
 ```
 
-The CLI binds only `127.0.0.1`. It prints a generated bearer token if `CHRONOSEED_API_TOKEN` is not set; keep it private. Set a strong token in the process environment to avoid printing it. Automatic sleep runs every 3600 seconds while the server process runs; `--sleep-interval 0` disables it. The scheduler is not an operating-system daemon. `create_app()` defaults to manual sleep for deterministic library tests. Do not expose this service to the public internet.
+- **It keeps time.** A new fact closes the old one and does not erase it. Events that arrive late are put in their right place.
+- **It forgets.** What was not important and never came up again fades, by a formula that is written down.
+- **It is yours.** Everything runs on your computer. The memory leaves only as a file locked with AES-256-GCM and your passphrase.
+- **It works with any model**, through a local HTTP interface, a command line and an MCP server.
 
-## Local API
+## Try it
 
-Except `/health`, requests require `Authorization: Bearer <local token>`. JSON bodies are limited to 64 KiB. The `.cseed` filename is restricted to the private `seeds/` directory under the configured root. Passphrases are not logged by the application, and validation errors do not echo input. Use a long unique randomly generated passphrase; lost passphrases cannot be recovered.
+Python 3.11 or newer.
 
-| Endpoint | JSON body / response |
+```sh
+git clone https://github.com/Mustafa-elsherif/chronoseed && cd chronoseed
+python -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\Activate.ps1
+pip install -r requirements-dev.txt && pip install -e .
+
+python -m examples.temporal_demo                  # a preference that changes, and what is remembered
+python -m api.main --root .chronoseed --owner me --port 8765
+```
+
+The server listens on this computer only and prints a token to use with it.
+
+```sh
+curl -X POST localhost:8765/ingest -H "Authorization: Bearer $TOKEN" -H "content-type: application/json" -d '{
+  "id": "event-1", "timestamp": "2024-01-01T00:00:00Z", "modality": "preference",
+  "content": "I prefer Python", "salience_score": 0.85, "confidence": 0.9,
+  "claim": {"subject": "user", "predicate": "programming_language", "value": "Python"}}'
+```
+
+| Endpoint | What it does |
 |---|---|
-| GET `/health` | Service readiness |
-| POST `/ingest` | `MemoryEvent`; returns conflict notices |
-| POST `/reinforce` | `{"event_id":"event-1"}` |
-| POST `/consolidate` | `{}` or `{"as_of":"2026-12-25T00:00:00Z","config":{"decay_per_day":0.0015,"reinforcement_factor":0.18,"prune_threshold":0.12}}` |
-| POST `/seed/export` | `{"filename":"identity.cseed","passphrase":"<unique passphrase>"}`; optional `overwrite:true` |
-| POST `/seed/load` | Same filename and passphrase; decrypts into process RAM |
-| POST `/seed/unload` | No body |
-| POST `/query` | `{"query":"Which programming language do I prefer?"}` |
-| GET `/status` | Store counts, mounted state and automatic sleep status |
+| `POST /ingest` | Take in an event, and say if it contradicts another |
+| `POST /reinforce` | This came up again |
+| `POST /consolidate` | Turn events into facts, and forget what has faded |
+| `POST /query` | Answer from what holds now |
+| `POST /seed/export`, `/seed/load`, `/seed/unload` | Write, open and close the encrypted file |
+| `GET /status`, `/health` | How much is remembered, and whether it runs |
 
-Example event:
+## What was measured
 
-```json
-{"id":"event-1","timestamp":"2024-01-01T00:00:00Z","modality":"preference","content":"I prefer Python","salience_score":0.85,"confidence":0.9,"entities":["Python"],"claim":{"subject":"user","predicate":"programming_language","value":"Python"}}
-```
+On forty invented events with fourteen changes of mind ([report](benchmarks)):
 
-`embedding` is optional (96 finite floats); a stable signed lexical hash is used when omitted. UTC offsets are normalized. Explicit claims are the reliable interface for arbitrary facts and decisions. The fallback extractor intentionally recognizes only a small set of unambiguous English patterns, such as programming-language preferences, favorite attributes, names and residence. Unsupported free-form notes are discarded at sleep and counted, not hallucinated into identity. The raw embedding is validated and stored temporarily, but the portable centroid is recomputed from structured labels to avoid packing raw chat representations. Case-insensitive consecutive values merge; an optional local NLI model can route bounded atomic statements to existing slots. No general semantic equivalence or arbitrary contradiction detection is claimed.
+| | |
+|---|---:|
+| Changes resolved to the fact that holds now | 14 of 14 |
+| Questions with the right fact among the first three | 14 of 14 |
+| The same questions in other words | 13 of 14 |
+| Mean time to answer, with a small language model checking on a processor | 0.75 s |
 
-### Portability and provider adapters
+The set is small and made up. It shows that the parts work together, not how the memory does on years of real life. Tests also cover a wrong passphrase, a file that was tampered with, and loading on a computer that never saw the events.
 
-Export from one process, copy the encrypted `.cseed` to a fresh process's seed directory, and load with the same passphrase. The destination database can be empty. The reference `MockAdapter` needs no network. A configured local OpenAI-compatible endpoint can be used with `create_app(adapter=OpenAICompatibleAdapter('http://127.0.0.1:11434/v1', 'your-installed-model'))`. The adapter sends the question and a bounded active-state JSON kernel, not raw transcripts or superseded facts. Use an actual tokenizer callback to enforce model-specific token limits; the default uses conservative UTF-8 bytes and excludes chat framing. Remote HTTPS is disabled unless explicitly enabled in code (`allow_remote=True`), which sends the kernel to that provider and may incur charges. No remote provider is contacted by the reference test suite.
+## How forgetting works
 
-Optional `torch` allows `peft_state_dict` and `attach_projection` on a compatible 96×96 layer with explicit `allow_untrained_projection=True`. The rank-four SVD projection is derived from active anchor centroids and applies a real numerical transformation. It is **not** a model-aligned or trained behavioral LoRA; attaching it to arbitrary transformer layers is invalid. A trained, model-specific adapter and independent behavior evaluation are required for that claim.
+`S = clamp(S0 · exp(−λ · days) + α · log(1 + r), 0, 1)`
 
-## Mathematical engine
+`S0` is how important the event was, `r` how often it came up again. A fact that never came up again and falls below the threshold is erased. A contradicted fact is kept as history.
 
-`S = clamp(S0 * exp(-lambda * elapsed_days) + alpha * log(1+r), 0, 1)`.
+## What to know before relying on it
 
-The latest observation resets recency within a same-value episode; `S0` is maximum episode salience. `r` counts repeats plus explicit access reinforcement. Conflicting observations are ordered by event time (then confidence and event ID for exact ties), not arrival time. Prior episodes get a `valid_to` and `superseded` state; newer episodes receive a bounded authority boost. Old low-salience isolated slots are erased from the observation table with a minimal time watermark against stale resurrection. Contradicted history is retained; weak current episodes in such slots may become dormant and are excluded from the active kernel. Queries do not implicitly reinforce memories. A fresh sleep is required after pending events or access reinforcement before export.
+- It understands facts that are given to it as claims, and only a small set of English sentences by itself. Other notes are counted and dropped, not guessed at.
+- Identifiers, times and numbers in the local database are not encrypted, and the key lies beside it by default. Whoever takes the whole folder can read it.
+- A lost passphrase cannot be recovered.
+- It has had no outside security review. Read [SECURITY.md](SECURITY.md) before putting real personal information in it.
 
-## Tests and benchmark
-
-```sh
-python -m pytest -q
-python -m examples.benchmark --events 1000
-```
-
-Tests cover the 2024→2026 lifecycle, encrypted portability, pruning, conflict resolution, out-of-order events and reversions, explicit reinforcement, graph restart persistence, tampering, incorrect passwords, path validation, request bounds, host checking, automatic sleep, local-provider payload, and optional PyTorch projection. The benchmark uses fictional repeated events; it measures local processing and compression, not LLM inference or production throughput. See [architecture](docs/ARCHITECTURE.md), [seed format](docs/SEED_FORMAT.md), [security](SECURITY.md), and the checked-in benchmark report.
-
-## Scope
-
-This is a tested foundational prototype, not a production security certification, a learned universal memory model, or a new standard already adopted by providers. The v0.2 database encrypts event bodies, structured observations and graph snapshots; IDs, timestamps, owner and numerical metadata remain visible. The default adjacent key does not defend against theft of the whole directory. The encrypted seed is portable but remains a sensitive identity artifact; its owner metadata is self-asserted, not a signed identity certificate. Python and the OS cannot promise secure erasure of RAM, swap, filesystem remnants or backups. See SECURITY.md before using real personal information.
-
-## v0.2.0 upgrades
-See [Upgrade guide](docs/UPGRADE_020.md) for encrypted local storage, model configuration, MCP stdio, optional PEFT training, backward compatibility and security boundaries. Run `python -m examples.benchmark_realistic` for the diverse fictional benchmark. The wire schema remains 1.0. Production security auditing and pretrained-model validation are not completed.
+Made by [Mustafa ElSherif](https://github.com/Mustafa-elsherif).
