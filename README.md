@@ -1,115 +1,99 @@
-<div align="center">
-
 # ChronoSeed
 
-**Your memory. Your identity. Any AI.**
+**A memory for AI that knows when each fact was true, and travels in one encrypted file that you own.**
 
-Portable Dynamic Temporal Neural Memory Protocol
+[![PyPI](https://img.shields.io/pypi/v/chronoseed?color=6152c8)](https://pypi.org/project/chronoseed/) [![Tests](https://github.com/Mustafa-elsherif/chronoseed/actions/workflows/ci.yml/badge.svg)](https://github.com/Mustafa-elsherif/chronoseed/actions/workflows/ci.yml) [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776ab)](https://www.python.org/) [![MIT licence](https://img.shields.io/badge/licence-MIT-2f8f83)](https://github.com/Mustafa-elsherif/chronoseed/blob/main/LICENSE)
 
-[![Live demo](https://img.shields.io/badge/Live%20Demo-Render-6152c8)](https://chronoseed-app.onrender.com/) [![CI](https://github.com/Mustafa-elsherif/chronoseed/actions/workflows/ci.yml/badge.svg)](https://github.com/Mustafa-elsherif/chronoseed/actions/workflows/ci.yml) [![Python](https://img.shields.io/badge/Python-3.11%2B-3776ab)](https://www.python.org/) [![License](https://img.shields.io/badge/License-MIT-green)](https://github.com/Mustafa-elsherif/chronoseed/blob/main/LICENSE) [![Version](https://img.shields.io/badge/version-1.0.0-6152c8)](https://github.com/Mustafa-elsherif/chronoseed/blob/main/pyproject.toml)
+[**Open the demo**](https://chronoseed-app.onrender.com/) · [Architecture](https://github.com/Mustafa-elsherif/chronoseed/blob/main/docs/ARCHITECTURE.md) · [File format](https://github.com/Mustafa-elsherif/chronoseed/blob/main/docs/SEED_FORMAT.md) · [Security](https://github.com/Mustafa-elsherif/chronoseed/blob/main/SECURITY.md) · [Changelog](https://github.com/Mustafa-elsherif/chronoseed/blob/main/CHANGELOG.md)
 
-[Architecture](https://github.com/Mustafa-elsherif/chronoseed/blob/main/docs/ARCHITECTURE.md) · [Security](https://github.com/Mustafa-elsherif/chronoseed/blob/main/SECURITY.md) · [Measured results](https://github.com/Mustafa-elsherif/chronoseed/blob/main/docs/RELEASE_100_VERIFICATION.md) · [Deployment](https://github.com/Mustafa-elsherif/chronoseed/blob/main/docs/DISTRIBUTION.md)
+[![ChronoSeed in the browser, with an invented person: 7 facts that hold now and 3 from the past. Python is shown as replaced by Rust.](https://raw.githubusercontent.com/Mustafa-elsherif/chronoseed/main/docs/images/demo.webp)](https://chronoseed-app.onrender.com/)
 
-</div>
+Assistants remember what you said, not when it stopped being true, and each one keeps its memory to itself. ChronoSeed stores facts with the period in which they held. When you change your mind, the new fact closes the old one and does not erase it. The result is a small file, locked with your passphrase, that any assistant on your machine can read.
 
-ChronoSeed is a local-first research system for portable, time-aware AI memory. It consolidates structured observations into an evolving identity, preserves superseded facts, and exports an authenticated encrypted `.cseed` file. No mandatory cloud service.
+## Start in a minute
 
-[![ChronoSeed in the browser, with a fictional identity: 7 active anchors and 3 historical states. Python is shown as superseded.](https://raw.githubusercontent.com/Mustafa-elsherif/chronoseed/main/docs/images/demo.webp)](https://chronoseed-app.onrender.com/)
-
-## Why ChronoSeed?
-
-| Conventional RAG (typical) | ChronoSeed |
-| --- | --- |
-| Retrieves passages from a corpus or chat logs | Builds active semantic anchors with temporal validity |
-| Stale facts may compete with newer passages | Explicit supersession and mathematical forgetting |
-| Persistence usually depends on an index/store | Portable AES-256-GCM encrypted artifact |
-| Retrieval context may contain raw passages | Bounded identity kernel; no raw transcripts in the seed |
-| Model/application integration varies | Local MCP, provider adapters and browser inspection |
-
-These are design distinctions, not a claim that all RAG systems lack these capabilities or that ChronoSeed outperforms every alternative.
-
-## 30-second quick start
-
-**Try in browser.** Open the [PWA](https://chronoseed-app.onrender.com/) and choose **Try live demo**. The fictional timeline requires no account, seed, or backend. For sensitive memory, prefer the locally served copy and trust the deployment origin.
-
-**Install the CLI.** Python 3.11 or newer:
-
-```bash
+```sh
 pip install chronoseed
-chronoseed init
+chronoseed init                 # asks for a passphrase
+
+chronoseed ingest "I prefer Python" --modality preference --salience 0.9
+chronoseed commit
 chronoseed ingest "I prefer Rust" --modality preference --salience 0.9
 chronoseed commit
+
 chronoseed query "Which language do I prefer?"
 ```
 
-**Connect MCP to Claude Desktop or Cursor.** Run `chronoseed mcp-config`, review the generated configuration, and install it in your client's local MCP settings. Supply the passphrase locally in the client's environment, never in shared config. Compatibility has been tested with the official MCP SDK; individual desktop clients are not independently certified.
-
-**Pair mobile via QR.** Start a trusted relay (see [deployment](https://github.com/Mustafa-elsherif/chronoseed/blob/main/docs/DISTRIBUTION.md)), then:
-
-```bash
-chronoseed pair --relay https://chronoseed-relay.onrender.com
+```json
+"answer": "According to your active memory, your programming language is Rust."
 ```
 
-Scan the terminal QR on your phone, confirm the encrypted transfer, download the file and mount it with your passphrase. Use `--qr` to force QR output when stderr is redirected; JSON remains on stdout. QR capabilities are private and expire. For a browser-compatible standalone backup: `chronoseed export mobile.cseed --compression zlib`.
-
-**Private desktop capture.** Run `chronoseed mobile`, open its displayed loopback URL and enter the local bearer token. On a phone use a private HTTPS proxy with an exact host allowlist. The public static site is not a desktop API proxy.
-
-## Verified benchmarks snapshot
-
-| Metric | Measured result |
-| --- | ---: |
-| Warm-cache quantized ONNX rank + mock query | 2.02 ms |
-| Paraphrased Recall@3 | 92.86% (13/14) |
-| Neutral-only false positives | 0% (0/10) |
-| Compact Zstd vs uncompressed full seed | 15.65× smaller |
-| v1.0.0 regression tests | 42/42 passed |
-
-The measurements are from RC1 and the verified 1.0.0 release, on small fictional datasets. They are **not** full LLM-generation latency, universal NLI accuracy or production throughput. Overall contradiction FPR was 10%, recall 80%; compact export also discards history/projections. See [ONNX](https://github.com/Mustafa-elsherif/chronoseed/blob/main/benchmarks/onnx-performance.json), [NLI](https://github.com/Mustafa-elsherif/chronoseed/blob/main/benchmarks/nli-calibration.json), and [release verification](https://github.com/Mustafa-elsherif/chronoseed/blob/main/docs/RELEASE_100_VERIFICATION.md).
+Python is still in the file, marked as replaced, with the dates between which it held. To look at a memory without installing anything, open the [demo](https://chronoseed-app.onrender.com/) and choose *Try live demo*.
 
 ## How a memory grows old
 
 ![How it works. Event: what was said, and when. Fact: with the time in which it held. Contradiction: a new fact closes the old one and does not erase it. Forgetting: what was unimportant and never came up again. Seed: one file, locked with AES-256-GCM.](https://raw.githubusercontent.com/Mustafa-elsherif/chronoseed/main/docs/diagrams/how-it-works.webp)
 
-## Architecture
+Nothing changes your identity by itself. `ingest` puts a statement aside, and `commit` works out what it closes, what it repeats and what has faded, then writes a new file in one step.
 
-```mermaid
-flowchart TD
-    A[Local ingestion] --> B[Encrypted SQLite and temporal graph]
-    B --> C[Semantic NLI and sleep consolidation]
-    C --> D[Semantic anchors and compression]
-    D --> E[Encrypted .cseed]
-    E --> F[Local MCP]
-    E --> G[OpenAI-compatible adapter]
-    E --> H[Web PWA / WebCrypto]
-    E --> I[Optional ciphertext relay]
-    I --> H
+## Give it to your assistant
+
+`chronoseed mcp-config` prints the settings for any client that speaks the Model Context Protocol. It connects over standard input and output, opens no port, and never prints your passphrase: you put that into the client's own environment.
+
+The assistant receives only the facts that hold now, within a size limit, as data and not as instructions.
+
+## Take it to your phone
+
+```sh
+chronoseed pair --relay https://chronoseed-relay.onrender.com
 ```
 
-The optional local semantic stack uses MiniLM embeddings, quantized ONNX and NLI. A deterministic fallback works offline without model weights. A separate PEFT training pathway was tested on Qwen2.5-0.5B; the portable projection is not universally trained LLM LoRA.
+Scan the code that appears. The file crosses encrypted, can be fetched once, and expires after 15 minutes. The relay sees only ciphertext and keeps it in memory. The web app then works offline. `chronoseed export mobile.cseed` writes a copy by hand.
 
-## Development and verification
+## What was measured
 
-Python 3.11+. Install dependencies once (use a local wheelhouse for air-gapped environments).
+![Does it find the right memory? Fourteen questions over forty invented events, among the first three answers. Asked in the same words: 14 of 14. Asked in other words, plain install: 1 of 14. Asked in other words, with a language model: 13 of 14. A fact that changed, the newer one wins: 14 of 14.](https://raw.githubusercontent.com/Mustafa-elsherif/chronoseed/main/docs/diagrams/results.webp)
 
-```bash
+| Question | Result |
+|---|---|
+| Finds the memory when asked in the same words | 14 of 14 |
+| Finds it when asked in other words, plain install | 1 of 14 |
+| Finds it when asked in other words, with the [optional language model](https://github.com/Mustafa-elsherif/chronoseed/blob/main/docs/UPGRADE_020.md#local-learned-models) | 13 of 14 |
+| Keeps the newer of two facts that disagree | 14 of 14 |
+| Notices a contradiction in free text, with the optional model | 8 of 10 found, 2 of 20 raised by mistake |
+
+The plain install compares words, so ask it in the words you used. For questions in any words, install `chronoseed[models]` and point it to a model on your disk. The tests are small and the people in them are invented. Reports: [plain](https://github.com/Mustafa-elsherif/chronoseed/blob/main/benchmarks/realistic-eval.json), [with the model](https://github.com/Mustafa-elsherif/chronoseed/blob/main/benchmarks/learned-realistic-eval.json), [contradictions](https://github.com/Mustafa-elsherif/chronoseed/blob/main/benchmarks/nli-calibration.json).
+
+## What keeps it private
+
+- The whole file is encrypted with AES-256-GCM. The key comes from your passphrase through 600,000 rounds of PBKDF2. One changed byte and it will not open.
+- Everything runs on your machine. The only network step is pairing, and only when you ask for it.
+- The browser opens the same file with WebCrypto and keeps nothing in clear on the disk.
+
+There is no way back from a lost passphrase. Nobody outside the project has audited the security yet, so do not trust it with what you cannot afford to leak. The limits are written down in [SECURITY.md](https://github.com/Mustafa-elsherif/chronoseed/blob/main/SECURITY.md).
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `init` | Makes a new identity in `~/.chronoseed` (or `--root PATH`) |
+| `ingest`, `commit` | Puts a statement aside, then folds what is waiting into the file |
+| `query`, `status` | Answers from the facts that hold now, and counts them |
+| `mcp-config` | Prints the settings for an MCP client |
+| `export`, `pair` | Writes a copy, or sends one to a phone |
+| `mobile` | Serves the web app from your own computer |
+
+`CHRONOSEED_SEED_PASSPHRASE` replaces the prompt in scripts.
+
+## Work on it
+
+```sh
+git clone https://github.com/Mustafa-elsherif/chronoseed.git && cd chronoseed
 pip install -r requirements-dev.txt
 python -m pytest -q
 python -m examples.temporal_demo
-python -m examples.benchmark_realistic
-python -m api.main --root .chronoseed --owner local-user --port 8765
 ```
 
-The core API binds loopback, uses bearer authentication and supports ingestion, reinforcement, consolidation, seed import/export, and query. Automatic sleep runs only while the server is running. The CLI commands include init, status, ingest, commit, query, mcp-config, pair, export and mobile. See [architecture](https://github.com/Mustafa-elsherif/chronoseed/blob/main/docs/ARCHITECTURE.md) and [seed format](https://github.com/Mustafa-elsherif/chronoseed/blob/main/docs/SEED_FORMAT.md) for details.
+`chronoseed/` holds the package and `mobile/pwa/` the web app. `python -m chronoseed.api.main --root .chronoseed --owner me --port 8765` starts the local HTTP API, with a bearer token.
 
-## Security & scope
-
-- AES-256-GCM protects seed payloads and sensitive database fields. Metadata and equality patterns can remain visible. Use strong unique passphrases and OS full-disk encryption.
-- The hosted PWA caches only static assets. The browser supports uncompressed/zlib seeds, read-only offline inspection and lexical queries. Capture and commit require the trusted desktop; voice requires on-device recognition support. Clipboard/share explicitly disclose selected plaintext.
-- The optional relay stores only opaque framed blobs in RAM, with single-use capabilities and 15-minute TTL. It cannot authenticate ciphertext; the recipient does. Free-tier sleep/restart loses pending transfers. It is not an abuse-resistant public service.
-- Keep the desktop API private. A trusted HTTPS origin, browser and device are required. No forensic erasure, independent security audit, physical mobile-device certification or universal personalization claim.
-
-See [SECURITY.md](https://github.com/Mustafa-elsherif/chronoseed/blob/main/SECURITY.md), [release verification](https://github.com/Mustafa-elsherif/chronoseed/blob/main/docs/RELEASE_100_VERIFICATION.md), and [distribution guide](https://github.com/Mustafa-elsherif/chronoseed/blob/main/docs/DISTRIBUTION.md).
-
-## License
-
-[MIT](https://github.com/Mustafa-elsherif/chronoseed/blob/main/LICENSE) for project code. Third-party libraries and model weights retain their own licenses. Maintained by Mustafa Elsherif.
+Made by [Mustafa ElSherif](https://github.com/Mustafa-elsherif). Code under the [MIT licence](https://github.com/Mustafa-elsherif/chronoseed/blob/main/LICENSE). Libraries and model weights keep their own.
