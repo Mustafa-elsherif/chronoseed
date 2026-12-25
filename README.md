@@ -32,12 +32,10 @@ These are design distinctions, not a claim that all RAG systems lack these capab
 
 **Try in browser.** Open the [PWA](https://chronoseed-app.onrender.com/) and choose **Try live demo**. The fictional timeline requires no account, seed, or backend. For sensitive memory, prefer the locally served copy and trust the deployment origin.
 
-**Install the CLI.** Public PyPI publication is not yet confirmed. After the owner publishes it, use `pip install chronoseed`. Until then:
+**Install the CLI.** Python 3.11 or newer:
 
 ```bash
-git clone https://github.com/Mustafa-elsherif/chronoseed.git
-cd chronoseed
-pip install .
+pip install "git+https://github.com/Mustafa-elsherif/chronoseed"
 chronoseed init
 chronoseed ingest "I prefer Rust" --modality preference --salience 0.9
 chronoseed commit
