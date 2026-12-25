@@ -35,9 +35,18 @@ jobs:
           python - <<'PY'
           from huggingface_hub import snapshot_download
           snapshot_download('sentence-transformers/all-MiniLM-L6-v2',local_dir='local-models/embedding',allow_patterns=['*.json','*.safetensors','*.txt','*.model','1_Pooling/*'])
-          snapshot_download('cross-encoder/nli-deberta-v3-small',local_dir='local-models/nli',allow_patterns=['*.json','*.safetensors','*.txt','*.model','*.bin','spm.model'])
+          snapshot_download('cross-encoder/nli-MiniLM2-L6-H768',local_dir='local-models/nli',allow_patterns=['*.json','*.safetensors','*.txt','*.model','merges.txt','vocab.json'])
           PY
       - run: python -m examples.semantic_model_smoke --embedding local-models/embedding --nli local-models/nli
+      - name: Diverse evaluation with real local semantic models
+        env:
+          CHRONOSEED_EMBED_MODEL: local-models/embedding
+          CHRONOSEED_NLI_MODEL: local-models/nli
+        run: python -m examples.benchmark_realistic --output artifacts/learned-realistic-eval.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: learned-realistic-eval
+          path: artifacts/learned-realistic-eval.json
   lora-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 25
